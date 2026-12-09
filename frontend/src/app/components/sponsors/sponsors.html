@@ -22,16 +22,28 @@
                 @if (card.sponsor.url) {
                   <a
                     class="sponsors__card"
+                    [class.sponsors__card--photo]="!!card.sponsor.photo"
+                    [class.sponsors__card--branded]="!!card.sponsor.brandBg"
+                    [style.--brand-bg]="card.sponsor.brandBg"
+                    [style.--brand-accent]="card.sponsor.brandAccent"
                     [href]="card.sponsor.url"
                     target="_blank"
                     rel="noopener noreferrer"
                     [attr.aria-label]="card.sponsor.name + ' (se abre en una pestaña nueva)'"
                   >
-                    <img class="sponsors__logo" [src]="card.sponsor.logo" [alt]="card.sponsor.name" loading="lazy" decoding="async">
+                    @if (card.sponsor.photo) {
+                  <img class="sponsors__photo" [src]="card.sponsor.photo" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                  <span class="sponsors__shade" aria-hidden="true"></span>
+                }
+                <img class="sponsors__logo" [src]="card.sponsor.logo" [alt]="card.sponsor.name" loading="lazy" decoding="async">
                   </a>
                 } @else {
-                  <div class="sponsors__card">
-                    <img class="sponsors__logo" [src]="card.sponsor.logo" [alt]="card.sponsor.name" loading="lazy" decoding="async">
+                  <div class="sponsors__card" [class.sponsors__card--photo]="!!card.sponsor.photo">
+                    @if (card.sponsor.photo) {
+                  <img class="sponsors__photo" [src]="card.sponsor.photo" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                  <span class="sponsors__shade" aria-hidden="true"></span>
+                }
+                <img class="sponsors__logo" [src]="card.sponsor.logo" [alt]="card.sponsor.name" loading="lazy" decoding="async">
                   </div>
                 }
               } @else {

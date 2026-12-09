@@ -331,6 +331,68 @@
     }
   }
 
+  &__podium-funders {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+
+    @include respond-to(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__podium-funder {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(22, 4, 46, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    &--bonus {
+      border-color: rgba(#ffd166, 0.45);
+      background: linear-gradient(135deg, rgba(#ffd166, 0.12), rgba(22, 4, 46, 0.7) 60%);
+    }
+  }
+
+  &__podium-funder-amount {
+    font-family: $font-heading;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: $green-accent;
+    line-height: 1.1;
+
+    .distances__podium-funder--bonus & {
+      color: #ffd166;
+    }
+  }
+
+  &__podium-funder-name {
+    font-weight: 700;
+    color: $white;
+    font-size: 0.95rem;
+  }
+
+  &__podium-funder-note {
+    color: $gray-subtle;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  &__podium-place--first .val {
+    color: #ffd166;
+    font-size: 1rem;
+  }
+
+  &__podium-split {
+    margin: -4px 0 2px;
+    font-size: 0.72rem;
+    color: $gray-subtle;
+    text-align: right;
+  }
+
   &__podium-total {
     font-size: 0.75rem;
     color: $gray-subtle;

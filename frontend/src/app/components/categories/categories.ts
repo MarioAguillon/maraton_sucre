@@ -38,7 +38,7 @@ export class Categories {
       features: [
         'Medalla de finalista conmemorativa',
         'Puntos de hidratación y asistencia médica',
-        'Premiación en efectivo: $3.200.000 COP en podio',
+        'Premiación en efectivo: $5.200.000 COP en podio',
       ],
     },
     {

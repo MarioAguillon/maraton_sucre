@@ -38,7 +38,7 @@ Entra a la página → **Configuración** / **Editar detalles de la página**.
 3. **Categoría:** escribe "deport" y elige la más cercana (p. ej. `Organización deportiva` o `Deportes y recreación`); puedes añadir hasta 3.
 4. **Presentación (bio corta, máx. 101 caracteres):**
    ```
-   🏃 9 de enero 2027 · 10.5K y 6K gratis · $3.200.000 en premios 🏅 Inscríbete 👇
+   🏃 9 de enero 2027 · 10.5K y 6K gratis · $5.200.000 en premios 🏅 Inscríbete 👇
    ```
 5. **Sitio web:** `https://maratonbolivarsucre.com`.
 6. **WhatsApp:** en *Configuración → Cuentas vinculadas → WhatsApp* conecta el número **310 219 8939**. Esto activa el botón de WhatsApp.
@@ -55,7 +55,7 @@ La ¼ Maratón Bolívar - Sucre nace de la pasión por el atletismo y el orgullo
 📍 Provincia de Vélez, Santander
 🏃 10.5K Bolívar – Sucre · $30.000 · cupos limitados
 👟 6K Recreativa La Peña – Sucre · ¡GRATIS! con medalla
-💰 $3.200.000 COP en premiación
+💰 $5.200.000 COP en premiación
 🎉 En el marco de las ferias y fiestas de Sucre
 
 Más que una competencia: un festival del deporte para atletas élite, aficionados y familias.
@@ -95,7 +95,7 @@ Más que una competencia: un festival del deporte para atletas élite, aficionad
 📅 9 de enero de 2027 · 6:45 a.m.
 🏃 10.5K Bolívar – Sucre ($30.000)
 👟 6K Recreativa La Peña – Sucre (¡GRATIS!)
-💰 $3.200.000 en premios
+💰 $5.200.000 en premios
 🏅 Medalla para todos los finalistas
 
 Dos pueblos, una sola meta. ¿Te le mides? 💪
@@ -134,7 +134,7 @@ Cupos limitados, inscríbete ya 👇
 
 ### 4 · Premiación
 ```
-💰 $3.200.000 EN PREMIOS 💰
+💰 $5.200.000 EN PREMIOS 💰
 
 La ¼ Maratón Bolívar - Sucre premia a los mejores del podio. ¿Serás tú? 🥇🥈🥉
 
