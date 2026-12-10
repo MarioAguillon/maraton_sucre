@@ -1,6 +1,7 @@
 /**
  * Patrocinadores por nivel. Para añadir uno: agrégalo al array `sponsors` de su nivel
  * (logo en public/assets/sponsors/, idealmente SVG o PNG transparente horizontal).
+ * Sin logo (personas): usa `nameLines` + `note` y se muestra como placa de honor con el nombre.
  * Los huecos hasta completar `slots` se muestran como "Espacio disponible".
  */
 
@@ -8,7 +9,11 @@ export type SponsorTierId = 'gold' | 'silver' | 'allies';
 
 export interface Sponsor {
   name: string;
-  logo: string;
+  logo?: string;
+  /** Patrocinador sin logo: nombre en líneas (placa de honor). */
+  nameLines?: string[];
+  /** Texto bajo el nombre, p. ej. el punto de hidratación que dona. */
+  note?: string;
   url?: string;
   /** Fondo de la tarjeta al pasar el mouse, para mostrar el logo con sus colores reales. */
   brandBg?: string;
@@ -32,5 +37,7 @@ export const SPONSOR_TIERS: readonly SponsorTier[] = [
     { name: 'La Herradura Grill House', logo: 'assets/sponsors/la-herradura.png', url: 'https://www.instagram.com/laherraduracol/', brandBg: '#0b0b0b', brandAccent: '#ce2034' },
   ] },
   { id: 'silver', name: 'Patrocinadores Plata', tagline: 'Socios oficiales', slots: 3, sponsors: [] },
-  { id: 'allies', name: 'Aliados', tagline: 'Apoyo institucional y comunitario', slots: 4, sponsors: [] },
+  { id: 'allies', name: 'Patrocinadores Bronce', tagline: 'Apoyo institucional y comunitario', slots: 4, sponsors: [
+    { name: 'Fabiola Ardila Camacho', nameLines: ['Fabiola', 'Ardila Camacho'], note: 'Punto de hidratación Nº 3' },
+  ] },
 ];

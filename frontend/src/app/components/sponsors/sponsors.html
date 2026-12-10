@@ -18,7 +18,29 @@
         <ul class="sponsors__grid">
           @for (card of tier.cards; track $index) {
             <li class="sponsors__item">
-              @if (card.kind === 'sponsor') {
+              @if (card.kind === 'sponsor' && !card.sponsor.logo) {
+                <div class="sponsors__card sponsors__card--plaque" role="img" [attr.aria-label]="card.sponsor.name + (card.sponsor.note ? ', ' + card.sponsor.note : '')">
+                  <span class="sponsors__glow" aria-hidden="true"></span>
+                  <span class="sponsors__frame" aria-hidden="true">
+                    <i class="sponsors__corner sponsors__corner--tl"></i>
+                    <i class="sponsors__corner sponsors__corner--tr"></i>
+                    <i class="sponsors__corner sponsors__corner--bl"></i>
+                    <i class="sponsors__corner sponsors__corner--br"></i>
+                  </span>
+                  <span class="sponsors__eyebrow" aria-hidden="true">Patrocinadora oficial</span>
+                  <span class="sponsors__name" aria-hidden="true">
+                    @for (line of card.sponsor.nameLines ?? [card.sponsor.name]; track $index) {
+                      <span class="sponsors__name-line">{{ line }}</span>
+                    }
+                  </span>
+                  <span class="sponsors__rule" aria-hidden="true">
+                    <svg viewBox="0 0 12 16" focusable="false"><path d="M6 1C6 1 1.5 7 1.5 10.4a4.5 4.5 0 0 0 9 0C10.5 7 6 1 6 1Z" /></svg>
+                  </span>
+                  @if (card.sponsor.note) {
+                    <span class="sponsors__name-note" aria-hidden="true">{{ card.sponsor.note }}</span>
+                  }
+                </div>
+              } @else if (card.kind === 'sponsor') {
                 @if (card.sponsor.url) {
                   <a
                     class="sponsors__card"
