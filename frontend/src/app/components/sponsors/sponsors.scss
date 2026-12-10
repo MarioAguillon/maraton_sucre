@@ -90,11 +90,13 @@ $tiers: (
 
     .sponsors__tier--gold & { flex-basis: 420px; }
     .sponsors__tier--silver & { flex-basis: 290px; }
+    .sponsors__tier--allies &:has(.sponsors__card--plaque) { flex-basis: 330px; }
 
     @include respond-to(sm) {
       .sponsors__tier--gold & { flex-basis: 100%; }
       .sponsors__tier--silver &,
       .sponsors__tier--allies & { flex-basis: calc(50% - 8px); }
+      .sponsors__tier--allies &:has(.sponsors__card--plaque) { flex-basis: 100%; }
     }
   }
 
@@ -205,6 +207,35 @@ $tiers: (
       }
     }
 
+    // Patrocinador sin logo: placa de honor en bronce
+    &--plaque {
+      gap: 0;
+      min-height: 190px;
+      padding: 28px 26px;
+      background: linear-gradient(160deg, #1d1428 0%, #130c1b 100%);
+      border-color: rgba(217, 160, 102, 0.22);
+
+      &:hover,
+      &.is-lit {
+        transform: translateY(-6px);
+        border-color: transparent;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 42px rgba(217, 160, 102, 0.22);
+
+        &::before { opacity: 1; }
+        &::after { transform: skewX(-20deg) translateX(420%); }
+
+        .sponsors__glow { opacity: 1; }
+        .sponsors__frame { border-color: rgba(240, 196, 138, 0.5); inset: 9px; }
+        .sponsors__corner { width: 22px; height: 22px; border-color: #ffd9a0; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.7)); }
+        .sponsors__eyebrow { color: #f0c48a; letter-spacing: 0.4em; }
+        .sponsors__name { background-position: -60% 0, 0 0; filter: drop-shadow(0 0 14px rgba(233, 170, 100, 0.35)); }
+        .sponsors__rule::before,
+        .sponsors__rule::after { width: 54px; }
+        .sponsors__rule svg { fill: #f0c48a; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8)); }
+        .sponsors__name-note { color: #f3dcc0; }
+      }
+    }
+
     &--available {
       background: rgba($white, 0.02);
       border: 1px dashed color-mix(in srgb, var(--tier) 40%, transparent);
@@ -261,6 +292,118 @@ $tiers: (
       opacity: 1;
       transform: scale(1.04);
     }
+  }
+
+  // ─── Placa de honor (patrocinador sin logo) ───
+  &__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 70% at 50% 0%, rgba(217, 160, 102, 0.22), transparent 70%),
+      radial-gradient(70% 60% at 50% 110%, rgba(217, 160, 102, 0.12), transparent 70%);
+    opacity: 0.35;
+    transition: opacity 0.8s ease;
+  }
+
+  &__frame {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(217, 160, 102, 0.16);
+    border-radius: 12px;
+    pointer-events: none;
+    transition: inset 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.6s ease;
+  }
+
+  &__corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid rgba(217, 160, 102, 0.8);
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.6s ease, filter 0.6s ease;
+
+    &--tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 12px; }
+    &--tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 12px; }
+    &--bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 12px; }
+    &--br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 12px; }
+  }
+
+  &__eyebrow {
+    margin-bottom: 10px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgba(217, 160, 102, 0.7);
+    transition: color 0.6s ease, letter-spacing 0.8s ease;
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    line-height: 1.1;
+    // Brillo que cruza el texto + bronce metálico
+    background:
+      linear-gradient(105deg, transparent 42%, rgba(255, 244, 220, 0.95) 50%, transparent 58%),
+      linear-gradient(180deg, #f6d9ae 0%, #d9a066 42%, #9a5f2e 56%, #e8b47a 100%);
+    background-size: 260% 100%, 100% 100%;
+    background-position: 160% 0, 0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: background-position 1.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+  }
+
+  &__name-line {
+    font-size: 1.9rem;
+    letter-spacing: 0.06em;
+
+    & + & {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      letter-spacing: 0.24em;
+    }
+  }
+
+  &__rule {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 10px;
+
+    &::before,
+    &::after {
+      content: '';
+      width: 34px;
+      height: 1px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &::before { background: linear-gradient(90deg, transparent, rgba(217, 160, 102, 0.7)); }
+    &::after { background: linear-gradient(90deg, rgba(217, 160, 102, 0.7), transparent); }
+
+    svg {
+      width: 9px;
+      height: 12px;
+      fill: transparent;
+      stroke: #d9a066;
+      stroke-width: 1.4;
+      transition: fill 0.6s ease, filter 0.6s ease;
+    }
+  }
+
+  &__name-note {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: $gray-subtle;
+    transition: color 0.6s ease;
   }
 
   &__plus {
@@ -414,6 +557,10 @@ $tiers: (
   }
 
   @media (prefers-reduced-motion: reduce) {
+    &__name,
+    &__frame,
+    &__corner { transition: none; }
+
     &__card,
     &__card::after,
     &__logo,
