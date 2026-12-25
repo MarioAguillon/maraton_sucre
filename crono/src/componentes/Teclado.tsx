@@ -14,10 +14,9 @@ export function Teclado({ valor, cambiar, accion, alAccionar }: Props) {
       {TECLAS.map((t) => <button key={t} onClick={() => poner(t)}>{t}</button>)}
       <button className="borrar" onClick={() => cambiar(valor.slice(0, -1))} disabled={!valor}>Borrar</button>
       <button onClick={() => poner('0')}>0</button>
-      <span />
+      <span className="hueco" />
       <button className="accion" onClick={alAccionar} disabled={!valor}>
         {accion}
-        <svg viewBox="0 0 60 24" aria-hidden><path d="m6 3 10 9-10 9M24 3l10 9-10 9M42 3l10 9-10 9" /></svg>
       </button>
     </div>
   );

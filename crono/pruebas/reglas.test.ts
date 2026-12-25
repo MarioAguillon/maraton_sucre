@@ -57,11 +57,11 @@ describe('tiempos', () => {
 
 describe('alertas', () => {
   const alertas = (es: Evento[], m: ModalidadId = '10k') => res([c(1, m)], [largada(m, 0), ...es], 1).alertas.join('|');
-  it('punto saltado', () => expect(alertas([...limpia(1).filter((e) => e.clase !== 'marca' || e.puesto !== 'h2'), marca('h2', 7, 26 * min)])).toBe('Sin registro en Punto 2'));
+  it('punto saltado', () => expect(alertas([...limpia(1).filter((e) => e.clase !== 'marca' || e.puesto !== 'h2'), marca('h2', 7, 26 * min)])).toBe('Sin registro en Hidratación 2'));
   it('un punto que nadie atendió no genera alertas', () => expect(alertas([marca('meta', 1, 50 * min)])).toBe(''));
-  it('la 6K no necesita el punto 1', () => expect(alertas([marca('meta', 1, 40 * min), marca('h1', 7, min)], '6k')).not.toContain('Punto 1'));
+  it('la 6K no necesita el punto 1', () => expect(alertas([marca('meta', 1, 40 * min), marca('h1', 7, min)], '6k')).not.toContain('Hidratación 1'));
   it('ritmo imposible', () => expect(alertas([marca('h1', 1, 5 * min)])).toContain('Demasiado rápido'));
-  it('orden imposible', () => expect(alertas([marca('h1', 1, 30 * min), marca('h2', 1, 20 * min)])).toContain('antes que en Punto 1'));
+  it('orden imposible', () => expect(alertas([marca('h1', 1, 30 * min), marca('h2', 1, 20 * min)])).toContain('antes que en Hidratación 1'));
   it('puesto equivocado', () => expect(alertas([marca('h1', 1, 20 * min)], '6k')).toContain('no es de su carrera'));
   it('doble marca', () => expect(alertas([marca('h1', 1, 15 * min), marca('h1', 1, 16 * min)])).toContain('2 veces'));
 });

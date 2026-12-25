@@ -8,12 +8,12 @@ export const MODALIDADES: Record<ModalidadId, Modalidad> = {
 export const ORDEN_MODALIDADES: ModalidadId[] = ['10k', '6k'];
 
 /**
- * El km del Punto 1 es provisional hasta que la organización lo confirme.
+ * El km de la Hidratación 1 es provisional hasta que la organización lo confirme.
  * Las largadas no son un puesto: se dan desde Sucre, avisadas por teléfono.
  */
 export const PUESTOS: Puesto[] = [
-  { id: 'h1', nombre: 'Punto 1', tipo: 'paso', km: 3 },
-  { id: 'h2', nombre: 'Punto 2', tipo: 'paso', km: 5.2 },
+  { id: 'h1', nombre: 'Hidratación 1', tipo: 'paso', km: 3 },
+  { id: 'h2', nombre: 'Hidratación 2', tipo: 'paso', km: 5.2 },
   { id: 'meta', nombre: 'Meta', tipo: 'meta', km: 10.5 },
 ];
 

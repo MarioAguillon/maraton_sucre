@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MODALIDADES, ORDEN_MODALIDADES } from '../carrera';
 import { Hoja } from '../componentes/Hoja';
-import { Barra } from '../componentes/Marco';
+import { Marco } from '../componentes/Marco';
 import { Cifras, Relojes } from '../componentes/Reloj';
 import { cambiarRetiro, useTienda } from '../datos/tienda';
 import { ritmo, tiempo } from '../reglas/formato';
@@ -28,11 +28,7 @@ export function Clasificacion({ volver }: { volver: () => void }) {
   const llegaron = deCarrera.filter((r) => r.tiempoMs !== null).length;
 
   return (
-    <main className="telefono puesto clasificacion">
-      <div className="noche">
-        <Barra titulo="Tiempos" detalle={`${llegaron} de ${deCarrera.length} en la meta`} volver={volver} />
-        <Relojes />
-      </div>
+    <Marco largo titulo="Tiempos" detalle={`Llegaron ${llegaron} de ${deCarrera.length}`} color="morado" volver={volver} cabeza={<Relojes />}>
       <div className="pestanas" role="tablist">
         {ORDEN_MODALIDADES.map((m) => (
           <button key={m} role="tab" aria-selected={m === mod} className={`m${m}`} onClick={() => { setMod(m); }}>
@@ -77,6 +73,6 @@ export function Clasificacion({ volver }: { volver: () => void }) {
           </button>
         </Hoja>
       )}
-    </main>
+    </Marco>
   );
 }

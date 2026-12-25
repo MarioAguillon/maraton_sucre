@@ -1,4 +1,4 @@
-import { MODALIDADES, PUESTOS, pasaPor } from '../carrera';
+import { MODALIDADES, ORDEN_MODALIDADES, PUESTOS, pasaPor } from '../carrera';
 import { largadaDe } from '../reglas/registro';
 import type { Corredor, Evento, Inscrito } from '../tipos';
 
@@ -41,9 +41,13 @@ const MINUTO: Record<string, number> = { h1: 19.1, h2: 31, meta: 36.2 };
  * persona registró, salvo correrlo junto con el reloj.
  */
 export function adelantar(puesto: string, corredores: Corredor[], eventos: Evento[], ahora: number): Evento[] {
+  if (!(puesto in MINUTO)) return eventos;
+  // Quien abre primero la hidratación la encuentra con la carrera ya andando.
+  if (puesto !== 'meta' && !eventos.some((e) => e.clase === 'largada' && !e.anulada))
+    eventos = [...eventos, ...ORDEN_MODALIDADES.map((modalidad): Evento => ({ clase: 'largada', id: crypto.randomUUID(), modalidad, hora: ahora, colaborador: COMPANERO, anulada: false, subida: true }))];
   const larga = largadaDe(eventos, '10k') ?? largadaDe(eventos, '6k');
   if (!larga) return eventos;
-  const salto = Math.max(0, (MINUTO[puesto] ?? 0) * 60_000 - (ahora - larga.hora));
+  const salto = Math.max(0, (MINUTO[puesto]) * 60_000 - (ahora - larga.hora));
   const nuevos = eventos.map((e) => ({ ...e, hora: e.hora - salto }));
   const hechas = new Set(eventos.map((e) => (e.clase === 'marca' ? `${e.puesto}-${e.dorsal}` : '')));
   const r = azar(109);

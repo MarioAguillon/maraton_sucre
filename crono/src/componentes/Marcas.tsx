@@ -29,7 +29,7 @@ export function Marcas({ puesto, cerrar }: { puesto: Puesto; cerrar: () => void 
     const motivo = numero ? revisar(+numero, puesto, corredores, eventos) : null;
     return (
       <Hoja titulo="Corregir registro" cerrar={cerrar}>
-        <Dorsal numero={numero} corredor={quien(+numero)} tono={motivo ? 'mal' : 'neutro'}
+        <Dorsal numero={numero} nombre={quien(+numero)?.nombre} vacio="Escribe el número correcto" tono={motivo ? 'mal' : 'neutro'}
           detalle={motivo ?? `Antes: ${elegida.dorsal ?? 'sin número'}, ${horaDelDia(elegida.hora)}`} />
         <Teclado valor={numero} cambiar={setNumero} accion="Cambiar" alAccionar={() => {
           if (motivo) return;

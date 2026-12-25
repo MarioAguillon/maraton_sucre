@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { MODALIDADES } from '../carrera';
 import { Dorsal } from '../componentes/Dorsal';
-import { Guia } from '../componentes/Guia';
 import { Hoja } from '../componentes/Hoja';
-import { Barra } from '../componentes/Marco';
+import { Marco } from '../componentes/Marco';
 import { Teclado } from '../componentes/Teclado';
 import { vibrar } from '../componentes/aviso';
 import { entregarNumero, useTienda } from '../datos/tienda';
@@ -32,15 +31,8 @@ export function Numeros({ volver }: { volver: () => void }) {
   }
 
   return (
-    <main className="telefono puesto numeros">
-      <div className="noche">
-        <Barra titulo="Entregar números" detalle={sin ? `Faltan ${sin} personas por reclamar` : 'Todos tienen su número'} volver={volver} />
-      </div>
-      <Guia>
-        {entregado
-          ? `¡Listo! ${entregado.nombre} corre con el ${entregado.dorsal}. Toca la flecha de arriba para seguir.`
-          : 'Imagina que alguien viene por su número. Toca su nombre en la lista.'}
-      </Guia>
+    <Marco largo titulo="Entregar números" detalle={sin ? `Faltan ${sin} personas` : 'Todos tienen el suyo'} color="morado" volver={volver}>
+      {entregado && <p className="entregado" role="status">{entregado.nombre} corre con el {entregado.dorsal}</p>}
       <div className="filtros">
         <input id="buscar" type="search" placeholder="Busca por nombre" aria-label="Buscar por nombre o número" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       </div>
@@ -50,7 +42,7 @@ export function Numeros({ volver }: { volver: () => void }) {
             <button onClick={() => abrir(i)}>
               <span className={`papel ${i.dorsal === null ? 'sin' : ''}`}>{i.dorsal ?? '?'}</span>
               <span className="nombre"><b>{i.nombre}</b>{MODALIDADES[i.modalidad].nombre}, {i.categoria}</span>
-              <span className="marca-t">{i.dorsal === null ? 'Dar número' : ''}</span>
+              <span className="marca-t">{i.dorsal === null ? 'Entregar' : ''}</span>
             </button>
           </li>
         ))}
@@ -62,7 +54,7 @@ export function Numeros({ volver }: { volver: () => void }) {
             <p>El {elegido.dorsal} ya tiene tiempos anotados, así que su número no se puede cambiar.</p>
           ) : (
             <>
-              <Dorsal numero={numero} corredor={elegido} tono={otro ? 'mal' : 'neutro'}
+              <Dorsal numero={numero} nombre={elegido.nombre} vacio={elegido.nombre} tono={otro ? 'mal' : 'neutro'}
                 detalle={otro ? `El ${numero} ya lo tiene ${otro.nombre}` : `Corre ${MODALIDADES[elegido.modalidad].nombre}, ${elegido.categoria}`} />
               <p>{elegido.dorsal === null ? 'Este es el número que sigue. Si le das otro, bórralo y escríbelo.' : 'Borra el número y escribe el nuevo.'}</p>
               <Teclado valor={numero} cambiar={setNumero} accion="Entregar" alAccionar={() => {
@@ -78,6 +70,6 @@ export function Numeros({ volver }: { volver: () => void }) {
           )}
         </Hoja>
       )}
-    </main>
+    </Marco>
   );
 }

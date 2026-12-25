@@ -1,25 +1,23 @@
 import type { ReactNode } from 'react';
-import { MODALIDADES } from '../carrera';
-import type { Inscrito } from '../tipos';
 
 export type Tono = 'neutro' | 'bien' | 'mal';
 
-/** El número de papel del corredor, con sus cuatro ganchos: es la respuesta a cada registro. */
-export function Dorsal({ numero, corredor, tono, detalle, vacio = 'Escribe el número', children }: {
+/** El visor del panel: el número en grande y de quién es. */
+export function Dorsal({ numero, nombre, tono, detalle, vacio, children }: {
   numero: string;
-  corredor?: Inscrito;
+  nombre?: string;
   tono: Tono;
-  detalle: string;
+  detalle?: string;
+  /** Lo que se pregunta mientras no hay número. */
   vacio?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={`dorsal ${tono} ${corredor ? `m${corredor.modalidad}` : ''}`} role="status">
-      <span className="franja">{corredor ? MODALIDADES[corredor.modalidad].nombre : ' '}</span>
-      <strong>{numero || '–'}</strong>
+    <div className={`visor ${tono}`} role="status">
+      {numero && <strong>{numero}</strong>}
       <div>
-        {tono !== 'mal' && <p className="quien">{corredor?.nombre ?? (numero ? 'No está inscrito' : vacio)}</p>}
-        <p className="detalle">{detalle}</p>
+        {numero ? tono !== 'mal' && <p className="quien">{nombre ?? 'No está inscrito'}</p> : <p className="pregunta">{vacio}</p>}
+        {detalle && <p className="detalle">{detalle}</p>}
         {children}
       </div>
     </div>
