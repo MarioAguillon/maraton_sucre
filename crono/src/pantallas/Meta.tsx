@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Dorsal, type Tono } from '../componentes/Dorsal';
 import { Faltan } from '../componentes/Faltan';
+import { Guia } from '../componentes/Guia';
 import { Marco } from '../componentes/Marco';
 import { Teclado } from '../componentes/Teclado';
 import { vibrar } from '../componentes/aviso';
 import { marcar, ponerNumero, useTienda } from '../datos/tienda';
 import { horaDelDia, tiempo } from '../reglas/formato';
-import { largadaDe, marcasDe, revisar } from '../reglas/registro';
+import { faltantes, largadaDe, marcasDe, revisar } from '../reglas/registro';
 import type { Puesto } from '../tipos';
 
 export function Meta({ puesto, volver }: { puesto: Puesto; volver: () => void }) {
@@ -34,8 +35,20 @@ export function Meta({ puesto, volver }: { puesto: Puesto; volver: () => void })
     vibrar(false);
   }
 
+  const ejemplo = faltantes(puesto, corredores, eventos)[0]?.dorsal;
+  const guia = numero
+    ? `Toca Asignar para decir que llegó el ${numero}.`
+    : aviso?.tono === 'mal'
+      ? 'Rojo quiere decir que algo no cuadra. Lee el motivo y escribe otro número.'
+      : primera
+        ? `La hora quedó guardada. Escribe quién llegó, por ejemplo ${ejemplo ?? 1}.`
+        : aviso
+          ? `¡Eso es todo! El ${aviso.numero} ya tiene su tiempo final.`
+          : 'Imagina que alguien cruza la meta. Toca el botón rojo Llegó.';
+
   return (
     <Marco puesto={puesto} volver={volver}>
+      <Guia>{guia}</Guia>
       <Faltan puesto={puesto} />
       <button className="llego" onPointerDown={(e) => {
         // La hora se toma al poner el dedo, no al levantarlo.

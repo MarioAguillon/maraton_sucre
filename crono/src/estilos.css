@@ -35,8 +35,6 @@ em { font-style: normal; }
 .entrada header { display: flex; align-items: center; gap: 16px; padding-bottom: 76px; }
 .entrada h1 { font: 400 46px/1.04 var(--cifra); text-transform: uppercase; }
 .entrada h2 { font: 700 24px/1.1 inherit; font-size: 24px; margin-top: 8px; }
-.entrada label[for='nombre'] { display: grid; gap: 4px; font-weight: 600; }
-.entrada label.falta span { color: #ffb3c4; }
 .entrada input#nombre { height: 54px; border: 0; border-bottom: 3px solid #fff; background: #ffffff1f; padding: 0 14px; font-size: 22px; font-weight: 600; border-radius: 4px 4px 0 0; }
 .entrada .falta input#nombre { border-color: #ff5c86; }
 .ruta { position: relative; }
@@ -53,6 +51,23 @@ em { font-style: normal; }
 .ruta .nombre b { font-size: 22px; line-height: 1.1; color: #fff; }
 .ruta button:hover { background: #ffffff24; }
 .ruta button:active { background: #ffffff40; }
+
+/* Primero el nombre, solo; después el lugar */
+.entrada form { display: grid; gap: 12px; margin-top: 96px; }
+.entrada form h2 { font-size: 34px; margin: 0; }
+.entrada form p { color: #d9cde9; }
+.entrada form.falta p { color: #ffb3c4; font-weight: 700; }
+.seguir { min-height: 68px; margin-top: 10px; border-radius: 6px; background: var(--rojo); color: #fff; font: 400 30px/1 var(--cifra); box-shadow: inset 0 -7px 0 #a80038; }
+.lugares { gap: 10px; padding-top: 18px; }
+.lugares header { padding-bottom: 22px; align-items: flex-start; }
+.lugares h2 { margin: 0; font-size: 25px; }
+.lugares header .texto { color: #fff; text-align: left; font-size: 16px; }
+
+/* Guía del ensayo */
+.guia { display: flex; align-items: center; gap: 12px; background: #ffd25e; padding: 9px 16px; flex: none; }
+.guia p { flex: 1; font-size: 19px; line-height: 1.18; font-weight: 700; min-height: 45px; display: grid; align-items: center; }
+.guia button { flex: none; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.guia ~ .faltan:has(~ .fila) { display: none; }
 
 /* Barra y relojes */
 .barra { display: flex; align-items: center; gap: 6px; padding: 8px 14px 4px 4px; }
@@ -190,6 +205,8 @@ th { font-weight: 600; color: var(--suave); }
   .reloj .cifras { font-size: 34px; }
   .reloj em { line-height: 39px; }
   .faltan { padding-block: 5px; }
+  .guia { padding-block: 3px; }
+  .guia p { font-size: 17px; min-height: 40px; }
   .zona-dorsal { padding-top: 8px; }
   .dorsal { min-height: 112px; padding: 28px 18px 4px; }
   .dorsal strong { font-size: 54px; }

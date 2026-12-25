@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MODALIDADES } from '../carrera';
+import { Guia } from '../componentes/Guia';
 import { Marco } from '../componentes/Marco';
 import { Cifras, useAhora } from '../componentes/Reloj';
 import { vibrar } from '../componentes/aviso';
@@ -25,6 +26,13 @@ export function Salida({ puesto, volver }: { puesto: Puesto; volver: () => void 
 
   return (
     <Marco puesto={puesto} volver={volver} solo={mod.id}>
+      <Guia>
+        {largada
+          ? 'El reloj de arriba ya está corriendo. Toca la flecha para probar otro lugar.'
+          : armada
+            ? '¡Salieron! Toca otra vez el botón, ahora verde.'
+            : 'Imagina que los corredores están listos. Toca el botón rojo.'}
+      </Guia>
       <section className={`largada m${mod.id}`}>
         <p className="gran-cifra"><strong>{cuantos}</strong> corredores<br />de {mod.nombre} en la línea</p>
         {largada ? (

@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { PUESTOS } from '../carrera';
 import { Hoja } from '../componentes/Hoja';
-import { ponerColaborador, ponerSinSenal, reiniciarEnsayo, useTienda } from '../datos/tienda';
+import { ponerColaborador, ponerSinSenal, recordar, reiniciarEnsayo, useTienda } from '../datos/tienda';
 import logo from '../logo.webp';
 
 const AYUDA = { salida: 'Da la largada', paso: 'Registra quién pasa', meta: 'Registra las llegadas' };
@@ -9,11 +9,13 @@ const AYUDA = { salida: 'Da la largada', paso: 'Registra quién pasa', meta: 'Re
 export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => void; verClasificacion: () => void }) {
   const { colaborador, sinSenal } = useTienda();
   const [nombre, setNombre] = useState(colaborador);
+  const [pidiendoNombre, setPidiendoNombre] = useState(!colaborador);
   const [falta, setFalta] = useState(false);
   const [ensayo, setEnsayo] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
 
-  function escoger(id: string) {
+  function continuar(e: FormEvent) {
+    e.preventDefault();
     const n = nombre.trim();
     if (!n) {
       setFalta(true);
@@ -21,25 +23,42 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
       return;
     }
     ponerColaborador(n);
-    entrar(id);
+    setPidiendoNombre(false);
+    scrollTo(0, 0);
+  }
+
+  if (pidiendoNombre) {
+    return (
+      <main className="telefono noche entrada">
+        <Montanas />
+        <header>
+          <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="84" height="84" />
+          <h1>Bolívar<br />Sucre</h1>
+        </header>
+        <form onSubmit={continuar} className={falta && !nombre.trim() ? 'falta' : ''}>
+          <h2><label htmlFor="nombre">¿Cómo te llamas?</label></h2>
+          <input id="nombre" ref={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" maxLength={40} aria-describedby="nota-nombre" />
+          <p id="nota-nombre">{falta && !nombre.trim() ? 'Escribe tu nombre para continuar.' : 'Así se sabe quién tomó cada tiempo.'}</p>
+          <button className="seguir">Continuar</button>
+        </form>
+      </main>
+    );
   }
 
   return (
-    <main className="telefono noche entrada">
+    <main className="telefono noche entrada lugares">
       <Montanas />
       <header>
-        <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="84" height="84" />
-        <h1>Bolívar<br />Sucre</h1>
+        <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="64" height="64" />
+        <div>
+          <h2>Hola, {colaborador}.<br />Toca el lugar donde estás</h2>
+          <button className="texto claro" onClick={() => setPidiendoNombre(true)}>No soy {colaborador}</button>
+        </div>
       </header>
-      <label className={falta && !nombre.trim() ? 'falta' : ''} htmlFor="nombre">
-        <span>{falta && !nombre.trim() ? 'Escribe tu nombre para entrar' : 'Primero, escribe tu nombre'}</span>
-        <input id="nombre" ref={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ejemplo: Laura" autoComplete="given-name" maxLength={40} />
-      </label>
-      <h2>Ahora toca el lugar donde vas a estar</h2>
       <ol className="ruta">
         {PUESTOS.map((p) => (
           <li key={p.id} className={`${p.tipo} ${p.modalidad ? `m${p.modalidad}` : ''}`}>
-            <button onClick={() => escoger(p.id)}>
+            <button onClick={() => entrar(p.id)}>
               <span className="km">{String(p.km).replace('.', ',')}<small>km</small></span>
               <span className="nombre"><b>{p.nombre}</b>{AYUDA[p.tipo]}</span>
               <svg viewBox="0 0 24 24" aria-hidden><path d="m9 4 8 8-8 8" /></svg>
@@ -55,6 +74,7 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
             <input id="sin-senal" type="checkbox" checked={sinSenal} onChange={(e) => ponerSinSenal(e.target.checked)} />
             <span><b>Fingir que no hay señal</b>Registra corredores así, apágalo y mira cómo suben solos.</span>
           </label>
+          <button className="borde" onClick={() => { recordar('guia', ''); setEnsayo(false); }}>Mostrar la guía otra vez</button>
           <button className="borde" onClick={() => { void reiniciarEnsayo(false); setEnsayo(false); }}>Carrera a medio camino</button>
           <button className="borde" onClick={() => { void reiniciarEnsayo(true); setEnsayo(false); }}>Empezar desde la largada</button>
         </Hoja>

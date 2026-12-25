@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Dorsal, type Tono } from '../componentes/Dorsal';
 import { Faltan } from '../componentes/Faltan';
+import { Guia } from '../componentes/Guia';
 import { Marco } from '../componentes/Marco';
 import { Teclado } from '../componentes/Teclado';
 import { vibrar } from '../componentes/aviso';
 import { marcar, useTienda } from '../datos/tienda';
 import { horaDelDia, tiempo } from '../reglas/formato';
-import { largadaDe, revisar } from '../reglas/registro';
+import { faltantes, largadaDe, revisar } from '../reglas/registro';
 import type { Puesto } from '../tipos';
 
 interface Aviso { numero: number; tono: Tono; detalle: string; hora: number }
@@ -41,8 +42,20 @@ export function Paso({ puesto, volver }: { puesto: Puesto; volver: () => void })
     vibrar(false);
   }
 
+  const siguiente = faltantes(puesto, corredores, eventos)[0]?.dorsal;
+  const guia = numero
+    ? `Ahora toca Registrar, justo cuando el ${numero} pase frente a ti.`
+    : aviso?.tono === 'bien'
+      ? `¡Eso es todo! El ${aviso.numero} quedó registrado con su tiempo.`
+      : aviso?.tono === 'mal'
+        ? 'Rojo quiere decir que algo no cuadra. Lee el motivo y escribe otro número.'
+        : siguiente
+          ? `Imagina que va pasando el corredor ${siguiente}. Escribe ${siguiente} en el teclado.`
+          : 'Terminaste este lugar. Toca la flecha de arriba para probar otro.';
+
   return (
     <Marco puesto={puesto} volver={volver}>
+      <Guia>{guia}</Guia>
       <Faltan puesto={puesto} />
       <section className="zona-dorsal">
         {aviso && !numero ? (
