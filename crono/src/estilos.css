@@ -40,15 +40,19 @@ em { font-style: normal; }
 .entrada input#nombre { height: 54px; border: 0; border-bottom: 3px solid #fff; background: #ffffff1f; padding: 0 14px; font-size: 22px; font-weight: 600; border-radius: 4px 4px 0 0; }
 .entrada .falta input#nombre { border-color: #ff5c86; }
 .ruta { position: relative; }
-.ruta::before { content: ''; position: absolute; left: 33px; top: 30px; bottom: 30px; width: 6px; border-radius: 3px; background: linear-gradient(#cdb0ff, #ff5c86 55%, #ffb37a); }
-.ruta button { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; width: 100%; min-height: 66px; text-align: left; }
-.ruta .km { position: relative; justify-self: center; background: #fff; color: var(--tinta); font: 400 22px/1 var(--cifra); min-width: 56px; padding: 8px 6px 7px; text-align: center; border-radius: 5px; }
+.ruta::before { content: ''; z-index: 1; pointer-events: none; position: absolute; left: 33px; top: 30px; bottom: 30px; width: 6px; border-radius: 3px; background: linear-gradient(#cdb0ff, #ff5c86 55%, #ffb37a); }
+.ruta button { display: grid; grid-template-columns: 72px 1fr 24px; gap: 14px; align-items: center; width: 100%; min-height: 66px; padding-right: 14px; text-align: left; background: #ffffff14; border-radius: 6px; }
+.ruta { display: grid; gap: 8px; }
+.ruta svg { fill: none; stroke: #fff; stroke-width: 3; }
+.entrada input::placeholder { color: #d9cde9; font-weight: 500; }
+.ruta .km { position: relative; z-index: 2; justify-self: center; background: #fff; color: var(--tinta); font: 400 22px/1 var(--cifra); min-width: 56px; padding: 8px 6px 7px; text-align: center; border-radius: 5px; }
 .ruta .km small { font: 600 13px/1 'Barlow Semi Condensed', sans-serif; margin-left: 3px; }
 .ruta .salida .km { background: var(--claro); }
 .ruta .meta .km { background: #ff2d68; color: #fff; }
 .ruta .nombre { display: grid; color: #d9cde9; }
 .ruta .nombre b { font-size: 22px; line-height: 1.1; color: #fff; }
-.ruta button:active { background: #ffffff1a; }
+.ruta button:hover { background: #ffffff24; }
+.ruta button:active { background: #ffffff40; }
 
 /* Barra y relojes */
 .barra { display: flex; align-items: center; gap: 6px; padding: 8px 14px 4px 4px; }

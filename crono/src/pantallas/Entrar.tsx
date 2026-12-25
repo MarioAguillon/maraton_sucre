@@ -32,16 +32,17 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
         <h1>Bolívar<br />Sucre</h1>
       </header>
       <label className={falta && !nombre.trim() ? 'falta' : ''} htmlFor="nombre">
-        <span>{falta && !nombre.trim() ? 'Escribe tu nombre para entrar' : 'Tu nombre'}</span>
-        <input id="nombre" ref={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" maxLength={40} />
+        <span>{falta && !nombre.trim() ? 'Escribe tu nombre para entrar' : 'Primero, escribe tu nombre'}</span>
+        <input id="nombre" ref={campo} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ejemplo: Laura" autoComplete="given-name" maxLength={40} />
       </label>
-      <h2>¿Dónde vas a estar?</h2>
+      <h2>Ahora toca el lugar donde vas a estar</h2>
       <ol className="ruta">
         {PUESTOS.map((p) => (
           <li key={p.id} className={`${p.tipo} ${p.modalidad ? `m${p.modalidad}` : ''}`}>
             <button onClick={() => escoger(p.id)}>
               <span className="km">{String(p.km).replace('.', ',')}<small>km</small></span>
               <span className="nombre"><b>{p.nombre}</b>{AYUDA[p.tipo]}</span>
+              <svg viewBox="0 0 24 24" aria-hidden><path d="m9 4 8 8-8 8" /></svg>
             </button>
           </li>
         ))}
