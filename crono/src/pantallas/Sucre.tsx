@@ -19,10 +19,14 @@ export function Sucre({ volver }: { volver: () => void }) {
   const [corregir, setCorregir] = useState<ModalidadId | null>(null);
   const [aLaMeta, setALaMeta] = useState(false);
   const meta = puestoPorId('meta')!;
-  const salieron = ORDEN_MODALIDADES.filter((m) => largadaDe(eventos, m));
+  const cuantos = (m: ModalidadId) => corredores.filter((c) => c.modalidad === m && !c.retirado).length;
+  // Una carrera sin corredores no tiene salida que esperar.
+  const conGente = ORDEN_MODALIDADES.filter((m) => cuantos(m) || largadaDe(eventos, m));
+  const carreras = conGente.length ? conGente : ORDEN_MODALIDADES;
+  const salieron = carreras.filter((m) => largadaDe(eventos, m));
   const hoja = corregir && <HoraSalida modalidad={corregir} cerrar={() => setCorregir(null)} />;
 
-  if (salieron.length === 2 || (aLaMeta && salieron.length)) {
+  if (salieron.length === carreras.length || (aLaMeta && salieron.length)) {
     return (
       <div className="rojo junto">
         <Panel puesto={meta} titulo="Sucre" volver={volver} alTocarReloj={setCorregir} />
@@ -34,16 +38,16 @@ export function Sucre({ volver }: { volver: () => void }) {
   return (
     <Marco titulo="Sucre" color="rojo" volver={volver}>
       <p className="orden">Cuando te llamen y digan “¡ya salieron!”, toca su botón.</p>
-      {ORDEN_MODALIDADES.map((m) => {
+      {carreras.map((m) => {
         const mod = MODALIDADES[m];
         const l = largadaDe(eventos, m);
-        const n = corredores.filter((c) => c.modalidad === m && !c.retirado).length;
+        const n = cuantos(m);
         const tocada = toque?.modalidad === m ? toque : null;
         return (
           <section key={m} className="salida">
             <header>
               <h2>{mod.lugarSalida}</h2>
-              <p>{mod.nombre}, {n} corredores</p>
+              <p>{mod.nombre}, {n === 1 ? '1 corredor' : `${n} corredores`}</p>
             </header>
             {l ? (
               <>

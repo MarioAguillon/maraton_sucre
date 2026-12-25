@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { reiniciarEnsayo, useTienda } from '../datos/tienda';
+import { reiniciar, useTienda } from '../datos/tienda';
 import logo from '../logo.webp';
 
 const Flecha = () => <svg viewBox="0 0 24 24" aria-hidden><path d="m8 3 9 9-9 9" /></svg>;
 
 /** Se ve una sola vez: el celular recuerda el lugar y abre directo su panel. */
 export function Inicio({ entrar }: { entrar: (id: string) => void }) {
-  const { inscritos } = useTienda();
-  const [seguro, setSeguro] = useState(false);
+  const { inscritos, real } = useTienda();
+  /** Tipo de prueba que está a un toque de borrar lo anterior. */
+  const [seguro, setSeguro] = useState<'real' | 'inventada' | null>(null);
+  const actual = real ? 'real' : 'inventada';
+  const otra = real ? 'inventada' : 'real';
   const faltan = inscritos.filter((i) => i.dorsal === null).length;
   const lugares: [string, string, string, string][] = [
     ['sucre', 'rojo', 'Sucre', 'Doy las salidas y recibo a los que llegan'],
@@ -32,12 +35,20 @@ export function Inicio({ entrar }: { entrar: (id: string) => void }) {
       <button className="lugar morado" onClick={() => entrar('clasificacion')}>
         <span><b>Ver los tiempos</b>Quién va ganando</span><Flecha />
       </button>
-      <p className="prueba">
-        Es una prueba, con corredores inventados.
-        <button className="texto" onClick={() => { if (seguro) void reiniciarEnsayo(); setSeguro(!seguro); }}>
-          {seguro ? 'Sí, borrar todo y empezar' : 'Empezar de nuevo'}
-        </button>
-      </p>
+      <div className="prueba">
+        <p>{real ? 'Prueba real. Todo queda guardado en este celular.' : 'Es una prueba, con corredores inventados.'}</p>
+        {seguro ? (
+          <>
+            <button className="texto" onClick={() => { void reiniciar(seguro === 'real'); setSeguro(null); }}>Sí, borrar todo y empezar</button>
+            <button className="texto" onClick={() => setSeguro(null)}>No</button>
+          </>
+        ) : (
+          <>
+            <button className="texto" onClick={() => setSeguro(actual)}>Empezar de nuevo</button>
+            {import.meta.env.MODE === 'muestra' && <button className="texto" onClick={() => setSeguro(otra)}>{real ? 'Con inventados' : 'Prueba real con Armando'}</button>}
+          </>
+        )}
+      </div>
     </main>
   );
 }

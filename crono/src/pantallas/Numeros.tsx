@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { MODALIDADES } from '../carrera';
+import { MODALIDADES, ORDEN_MODALIDADES } from '../carrera';
 import { Dorsal } from '../componentes/Dorsal';
 import { Hoja } from '../componentes/Hoja';
 import { Marco } from '../componentes/Marco';
 import { Teclado } from '../componentes/Teclado';
 import { vibrar } from '../componentes/aviso';
-import { entregarNumero, useTienda } from '../datos/tienda';
+import { agregarInscrito, entregarNumero, useTienda } from '../datos/tienda';
 import { duenoDe, plano, siguienteNumero } from '../reglas/numeros';
-import type { Inscrito } from '../tipos';
+import type { Inscrito, ModalidadId } from '../tipos';
 
 /** El día antes o esa mañana: buscar a la persona y entregarle su número. */
 export function Numeros({ volver }: { volver: () => void }) {
-  const { inscritos, eventos } = useTienda();
+  const { inscritos, eventos, real } = useTienda();
   const [buscar, setBuscar] = useState('');
   const [elegido, setElegido] = useState<Inscrito | null>(null);
   const [numero, setNumero] = useState('');
+  const [agregando, setAgregando] = useState(false);
   const [entregado, setEntregado] = useState<Inscrito | null>(null);
   const q = plano(buscar.trim());
   const sin = inscritos.filter((i) => i.dorsal === null).length;
@@ -35,6 +36,7 @@ export function Numeros({ volver }: { volver: () => void }) {
       {entregado && <p className="entregado" role="status">{entregado.nombre} corre con el {entregado.dorsal}</p>}
       <div className="filtros">
         <input id="buscar" type="search" placeholder="Busca por nombre" aria-label="Buscar por nombre o número" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+        {real && <button className="agrega" onClick={() => setAgregando(true)}>Agregar</button>}
       </div>
       <ul className="tabla">
         {visibles.map((i) => (
@@ -48,6 +50,7 @@ export function Numeros({ volver }: { volver: () => void }) {
         ))}
         {!visibles.length && <li className="vacio">Nadie inscrito con ese nombre.</li>}
       </ul>
+      {agregando && <Agregar cerrar={() => setAgregando(false)} listo={(i) => { setAgregando(false); abrir(i); }} />}
       {elegido && (
         <Hoja titulo={elegido.dorsal === null ? 'Entregar número' : 'Cambiar número'} cerrar={() => setElegido(null)}>
           {yaCorrio ? (
@@ -71,5 +74,30 @@ export function Numeros({ volver }: { volver: () => void }) {
         </Hoja>
       )}
     </Marco>
+  );
+}
+
+/** Para la prueba real, que no usa los inscritos de la web. */
+function Agregar({ cerrar, listo }: { cerrar: () => void; listo: (i: Inscrito) => void }) {
+  const [nombre, setNombre] = useState('');
+  const [modalidad, setModalidad] = useState<ModalidadId>('10k');
+  return (
+    <Hoja titulo="Agregar corredor" cerrar={cerrar}>
+      <form className="agregar" onSubmit={(e) => {
+        e.preventDefault();
+        if (nombre.trim()) void agregarInscrito(nombre.trim(), modalidad).then(listo);
+      }}>
+        <label htmlFor="nombre">Nombre</label>
+        <input id="nombre" autoComplete="off" maxLength={40} value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        <div className="par">
+          {ORDEN_MODALIDADES.map((m) => (
+            <button key={m} type="button" aria-pressed={m === modalidad} onClick={() => setModalidad(m)}>
+              <b>{MODALIDADES[m].nombre}</b>desde {MODALIDADES[m].lugarSalida}
+            </button>
+          ))}
+        </div>
+        <button className="principal" disabled={!nombre.trim()}>Seguir</button>
+      </form>
+    </Hoja>
   );
 }

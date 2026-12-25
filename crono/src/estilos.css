@@ -42,7 +42,8 @@ em { font-style: normal; }
 .lugar.morado span { color: var(--suave); }
 .lugar.morado b { color: var(--p); }
 .lugar:active { filter: brightness(0.9); }
-.prueba { margin-top: auto; padding: 10px 20px 0; border-top: 1px solid var(--linea); color: var(--suave); font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.prueba p { flex-basis: 100%; }
+.prueba { margin-top: auto; padding: 10px 20px 0; border-top: 1px solid var(--linea); color: var(--suave); font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
 
 /* Cabeza: de quién es el panel y cuánto llevan */
 .cabeza { background: var(--p); color: #fff; }
@@ -56,6 +57,7 @@ em { font-style: normal; }
 .internet small { display: block; font-size: 13px; font-weight: 400; }
 .internet.sin { background: var(--ya); color: var(--tinta); padding: 4px 12px; border-radius: 6px; }
 .internet.mal { background: #fff; color: var(--mal); padding: 12px; border-radius: 6px; }
+.fijo-aqui { display: grid; align-items: center; text-align: right; font-weight: 400; font-size: 14px; }
 .relojes { display: flex; }
 .reloj { flex: 1; padding: 0 20px 12px; color: #fff; text-align: left; }
 .reloj + .reloj { border-left: 1px solid #ffffff4d; }
@@ -125,6 +127,7 @@ em { font-style: normal; }
 .filtros input { flex: 1; height: 50px; border: 2px solid var(--tinta); border-radius: 8px; padding: 0 14px; background: #fff; }
 .filtros button { flex: none; padding: 0 14px; border-radius: 8px; background: #fbe3e8; color: var(--mal); font-weight: 500; }
 .filtros button[aria-pressed='true'] { background: var(--mal); color: #fff; }
+.filtros .agrega { background: var(--p); color: #fff; }
 .tabla { border-top: 1px solid var(--linea); }
 .tabla button { width: 100%; min-height: 66px; display: grid; grid-template-columns: 26px 44px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 6px 20px 6px 14px; border-bottom: 1px solid var(--linea); }
 .tabla:not(ol) button { grid-template-columns: 44px 1fr auto; }
@@ -151,6 +154,12 @@ ul.tabla .marca-t { color: var(--p); text-decoration: underline; text-underline-
 .borde { min-height: 54px; padding: 6px 16px; background: #efecf4; border-radius: 10px; font-weight: 500; }
 .borde.peligro { color: var(--mal); background: #fbe3e8; }
 .principal { min-height: 66px; border-radius: 10px; background: var(--p); color: #fff; font-size: 23px; font-weight: 700; }
+.principal:disabled { background: #dcd8e4; color: var(--suave); }
+.agregar { display: grid; gap: 10px; }
+.agregar input { height: 58px; border: 2px solid var(--tinta); border-radius: 10px; padding: 0 14px; font-size: 21px; background: #fff; }
+.agregar .par button { min-height: 68px; border-radius: 10px; background: #efecf4; font-size: 15px; }
+.agregar .par b { display: block; font-size: 22px; }
+.agregar .par [aria-pressed='true'] { background: var(--p); color: #fff; }
 .par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hora { display: grid; gap: 10px; }
 .hora input { height: 74px; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; text-align: center; font-size: 36px; font-weight: 700; }

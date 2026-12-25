@@ -5,10 +5,11 @@ export type Color = 'rojo' | 'azul' | 'morado';
 
 /** Dice si hay internet. En la prueba se puede tocar para quitarlo y devolverlo. */
 function Internet() {
-  const { eventos, fallaGuardado, sinSenal } = useTienda();
+  const { eventos, fallaGuardado, sinSenal, real } = useTienda();
   const conectado = useSyncExternalStore(oirRed, () => navigator.onLine);
   const n = eventos.filter((e) => !e.subida).length;
   if (fallaGuardado) return <span className="internet mal">No está guardando</span>;
+  if (real) return <span className="internet fijo-aqui">Guarda en este<br />celular</span>;
   const sinRed = sinSenal || !conectado;
   return (
     <button className={`internet ${sinRed ? 'sin' : ''}`} onClick={() => ponerSinSenal(!sinSenal)}>

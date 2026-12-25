@@ -7,6 +7,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 export default defineConfig(({ mode }) => {
   const muestra = mode === 'muestra';
   return {
+    base: './',
     build: { outDir: muestra ? 'dist-muestra' : 'dist' },
     publicDir: muestra ? false : 'public',
     plugins: [
@@ -21,7 +22,8 @@ export default defineConfig(({ mode }) => {
               name: 'Crono · ¼ Maratón Bolívar - Sucre',
               short_name: 'Crono',
               lang: 'es-CO',
-              start_url: '/',
+              start_url: './',
+              scope: './',
               display: 'standalone',
               orientation: 'portrait',
               background_color: '#ffffff',

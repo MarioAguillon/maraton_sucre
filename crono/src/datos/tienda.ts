@@ -6,6 +6,8 @@ import * as local from './local';
 
 interface Estado {
   listo: boolean;
+  /** Prueba real: sin corredores inventados, tiempo de verdad y todo en este celular. */
+  real: boolean;
   eventos: Evento[];
   inscritos: Inscrito[];
   /** Los inscritos que ya tienen número. */
@@ -19,6 +21,8 @@ interface Estado {
 
 let estado: Estado = {
   listo: false,
+  // Solo la muestra trae el ensayo con corredores inventados.
+  real: import.meta.env.MODE !== 'muestra' || leer('real') === 'si',
   eventos: [],
   inscritos: [],
   corredores: [],
@@ -63,7 +67,8 @@ const cola = crearCola({
       if (estado.sinSenal || !navigator.onLine) throw new Error('sin señal');
     },
   },
-  pendientes: () => estado.eventos.filter((e) => !e.subida),
+  // La prueba real todavía no tiene a dónde subir: nada se da por enviado.
+  pendientes: () => (estado.real ? [] : estado.eventos.filter((e) => !e.subida)),
   async alSubir(lote) {
     // Solo se da por subido lo que no cambió mientras viajaba.
     const enviados = new Set(lote);
@@ -151,14 +156,26 @@ export function ponerSinSenal(sinSenal: boolean) {
   if (!sinSenal) void cola.vaciar();
 }
 
-/** Deja el ensayo como nuevo: nadie ha salido todavía. */
-export async function reiniciarEnsayo() {
-  const inscritos = inscritosDeEnsayo();
-  poner({ ...conNumero(inscritos), eventos: [], listo: true });
+const inscrito = (nombre: string, modalidad: ModalidadId, dorsal: number | null): Inscrito =>
+  ({ id: crypto.randomUUID(), nombre, modalidad, dorsal, categoria: 'Prueba', retirado: false });
+
+export async function agregarInscrito(nombre: string, modalidad: ModalidadId) {
+  const i = inscrito(nombre, modalidad, null);
+  poner(conNumero([...estado.inscritos, i]));
+  await local.guardarInscrito(i).catch(() => poner({ fallaGuardado: true }));
+  return i;
+}
+
+/** Borra todo y empieza una prueba: con corredores inventados, o real y solo con Armando. */
+export async function reiniciar(real = estado.real) {
+  const inscritos = real ? [inscrito('Armando', '10k', 1)] : inscritosDeEnsayo();
+  recordar('real', real ? 'si' : 'no');
+  poner({ ...conNumero(inscritos), eventos: [], real, sinSenal: false, listo: true });
   await local.reemplazarTodo([], inscritos).catch(() => poner({ fallaGuardado: true }));
 }
 
 export function adelantarEnsayo(puesto: string) {
+  if (estado.real) return;
   const eventos = adelantar(puesto, estado.corredores, estado.eventos, Date.now());
   if (eventos === estado.eventos) return;
   poner({ eventos });
@@ -169,10 +186,12 @@ export async function iniciar() {
   try {
     const { eventos, inscritos } = await local.leerTodo();
     if (inscritos.length) poner({ ...conNumero(inscritos), eventos, listo: true });
-    else await reiniciarEnsayo();
+    else await reiniciar();
   } catch {
-    await reiniciarEnsayo();
+    await reiniciar();
   }
+  // Pide que el celular no borre los tiempos aunque le falte espacio.
+  void navigator.storage?.persist?.();
   const intentar = () => void cola.vaciar();
   addEventListener('online', intentar);
   document.addEventListener('visibilitychange', intentar);
