@@ -14,8 +14,8 @@ export const PUESTOS: Puesto[] = [
   { id: 'pena', nombre: 'Salida La Peña', tipo: 'salida', km: 4.5, modalidad: '6k' },
   { id: 'h2', nombre: 'Punto 2', tipo: 'paso', km: 5.2 },
   { id: 'h3', nombre: 'Punto 3', tipo: 'paso', km: 8 },
-  { id: 'meta1', nombre: 'Meta Sucre 1', tipo: 'meta', km: 10.5 },
-  { id: 'meta2', nombre: 'Meta Sucre 2', tipo: 'meta', km: 10.5 },
+  { id: 'meta1', nombre: 'Meta 1', tipo: 'meta', km: 10.5 },
+  { id: 'meta2', nombre: 'Meta 2', tipo: 'meta', km: 10.5 },
 ];
 
 export const puestoPorId = (id: string) => PUESTOS.find((p) => p.id === id);

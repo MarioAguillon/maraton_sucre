@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Corredor, Evento, Largada, Marca, ModalidadId } from '../tipos';
 import { crearCola } from './cola';
-import { corredoresDeEnsayo, eventosDeEnsayo } from './ensayo';
+import { COMPANERO, adelantar, corredoresDeEnsayo } from './ensayo';
 import * as local from './local';
 
 interface Estado {
@@ -38,14 +38,14 @@ export const useTienda = () =>
 
 function leer(k: string) {
   try {
-    return localStorage.getItem(`crono:${k}`) ?? '';
+    return localStorage.getItem(`crono-v2:${k}`) ?? '';
   } catch {
     return '';
   }
 }
 export const recordar = (k: string, v: string) => {
   try {
-    localStorage.setItem(`crono:${k}`, v);
+    localStorage.setItem(`crono-v2:${k}`, v);
   } catch {
     // Navegador sin almacenamiento: se vuelve a preguntar la próxima vez.
   }
@@ -115,7 +115,13 @@ export function marcar(puesto: string, dorsal: number | null, hora: number): Mar
 /** Corrige o asigna el número conservando la hora; la marca original queda anulada. */
 export function ponerNumero(original: Marca, dorsal: number): Marca {
   const m: Marca = { ...nuevo(original.hora), clase: 'marca', puesto: original.puesto, dorsal, reemplaza: original.id };
-  void aplicar([{ ...original, anulada: true, subida: false }, m]);
+  // Ensayo: la otra persona de la meta registra al mismo corredor.
+  const otra = original.puesto === 'meta1' ? 'meta2' : original.puesto === 'meta2' ? 'meta1' : null;
+  const eco: Marca[] =
+    otra && !estado.eventos.some((e) => e.clase === 'marca' && e.puesto === otra && e.dorsal === dorsal && !e.anulada)
+      ? [{ ...nuevo(original.hora + 600), clase: 'marca', puesto: otra, dorsal, colaborador: COMPANERO }]
+      : [];
+  void aplicar([{ ...original, anulada: true, subida: false }, m, ...eco]);
   return m;
 }
 
@@ -137,21 +143,27 @@ export function ponerSinSenal(sinSenal: boolean) {
   if (!sinSenal) void cola.vaciar();
 }
 
-/** Deja el ensayo como nuevo: desde cero, o con la carrera a medio camino. */
-export async function reiniciarEnsayo(desdeCero: boolean) {
+/** Deja el ensayo como nuevo: nadie ha salido todavía. */
+export async function reiniciarEnsayo() {
   const corredores = corredoresDeEnsayo();
-  const eventos = desdeCero ? [] : eventosDeEnsayo(corredores, Date.now());
-  poner({ corredores, eventos, listo: true });
-  await local.reemplazarTodo(eventos, corredores).catch(() => poner({ fallaGuardado: true }));
+  poner({ corredores, eventos: [], listo: true });
+  await local.reemplazarTodo([], corredores).catch(() => poner({ fallaGuardado: true }));
+}
+
+export function adelantarEnsayo(puesto: string) {
+  const eventos = adelantar(puesto, estado.corredores, estado.eventos, Date.now());
+  if (eventos === estado.eventos) return;
+  poner({ eventos });
+  void persistir(eventos);
 }
 
 export async function iniciar() {
   try {
     const { eventos, corredores } = await local.leerTodo();
     if (corredores.length) poner({ eventos, corredores, listo: true });
-    else await reiniciarEnsayo(false);
+    else await reiniciarEnsayo();
   } catch {
-    await reiniciarEnsayo(false);
+    await reiniciarEnsayo();
   }
   const intentar = () => void cola.vaciar();
   addEventListener('online', intentar);

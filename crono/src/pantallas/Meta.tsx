@@ -8,6 +8,7 @@ import { vibrar } from '../componentes/aviso';
 import { marcar, ponerNumero, useTienda } from '../datos/tienda';
 import { horaDelDia, tiempo } from '../reglas/formato';
 import { faltantes, largadaDe, marcasDe, revisar } from '../reglas/registro';
+import { calcularResultados } from '../reglas/resultados';
 import type { Puesto } from '../tipos';
 
 export function Meta({ puesto, volver }: { puesto: Puesto; volver: () => void }) {
@@ -35,16 +36,17 @@ export function Meta({ puesto, volver }: { puesto: Puesto; volver: () => void })
     vibrar(false);
   }
 
-  const ejemplo = faltantes(puesto, corredores, eventos)[0]?.dorsal;
+  const faltan = new Set(faltantes(puesto, corredores, eventos).map((c) => c.dorsal));
+  const ejemplo = calcularResultados(corredores, eventos).find((r) => r.tiempoMs === null && faltan.has(r.corredor.dorsal) && r.corredor.modalidad === '10k')?.corredor.dorsal;
   const guia = numero
     ? `Toca Asignar para decir que llegó el ${numero}.`
     : aviso?.tono === 'mal'
-      ? 'Rojo quiere decir que algo no cuadra. Lee el motivo y escribe otro número.'
+      ? 'Algo no cuadra. Lee el motivo y escribe otro número.'
       : primera
         ? `La hora quedó guardada. Escribe quién llegó, por ejemplo ${ejemplo ?? 1}.`
         : aviso
-          ? `¡Eso es todo! El ${aviso.numero} ya tiene su tiempo final.`
-          : 'Imagina que alguien cruza la meta. Toca el botón rojo Llegó.';
+          ? `¡Listo el ${aviso.numero}! Eso es todo. Toca la flecha de arriba para seguir.`
+          : 'Imagina que alguien cruza la meta. Toca el botón rojo.';
 
   return (
     <Marco puesto={puesto} volver={volver}>
@@ -60,7 +62,7 @@ export function Meta({ puesto, volver }: { puesto: Puesto; volver: () => void })
         e.preventDefault();
         marcar(puesto.id, null, Date.now());
       }}>
-        Llegó
+        <span>Llegó</span>
       </button>
       {primera ? (
         <>

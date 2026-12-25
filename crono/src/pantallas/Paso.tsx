@@ -46,9 +46,9 @@ export function Paso({ puesto, volver }: { puesto: Puesto; volver: () => void })
   const guia = numero
     ? `Ahora toca Registrar, justo cuando el ${numero} pase frente a ti.`
     : aviso?.tono === 'bien'
-      ? `¡Eso es todo! El ${aviso.numero} quedó registrado con su tiempo.`
+      ? `¡Listo el ${aviso.numero}! Eso es todo. Toca la flecha de arriba para seguir.`
       : aviso?.tono === 'mal'
-        ? 'Rojo quiere decir que algo no cuadra. Lee el motivo y escribe otro número.'
+        ? 'Algo no cuadra. Lee el motivo y escribe otro número.'
         : siguiente
           ? `Imagina que va pasando el corredor ${siguiente}. Escribe ${siguiente} en el teclado.`
           : 'Terminaste este lugar. Toca la flecha de arriba para probar otro.';

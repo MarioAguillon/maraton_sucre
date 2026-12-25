@@ -33,7 +33,7 @@ export function Clasificacion({ volver }: { volver: () => void }) {
       <div className="noche">
         <header className="barra">
           <button className="atras" onClick={volver} aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden><path d="M15 4 7 12l8 8" /></svg></button>
-          <div><h1>Clasificación</h1><p>{llegaron} de {deCarrera.length} en la meta</p></div>
+          <div><h1>Tiempos</h1><p>{llegaron} de {deCarrera.length} en la meta</p></div>
         </header>
         <Relojes />
       </div>

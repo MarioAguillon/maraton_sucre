@@ -1,13 +1,35 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { PUESTOS } from '../carrera';
+import { puestoPorId } from '../carrera';
+import { Guia } from '../componentes/Guia';
 import { Hoja } from '../componentes/Hoja';
-import { ponerColaborador, ponerSinSenal, recordar, reiniciarEnsayo, useTienda } from '../datos/tienda';
+import { COMPANERO } from '../datos/ensayo';
+import { ponerColaborador, ponerSinSenal, recordado, recordar, reiniciarEnsayo, useTienda } from '../datos/tienda';
+import meta from '../fotos/meta.webp';
+import salida from '../fotos/salida.webp';
+import via from '../fotos/via.webp';
 import logo from '../logo.webp';
+import { largadaDe } from '../reglas/registro';
+import type { Evento } from '../tipos';
 
-const AYUDA = { salida: 'Da la largada', paso: 'Registra quién pasa', meta: 'Registra las llegadas' };
+const GRUPOS: { titulo: string; foto: string; puestos: [string, string, string][] }[] = [
+  { titulo: 'Dar la largada', foto: salida, puestos: [['bolivar', 'Bolívar', 'sale la 10K'], ['pena', 'La Peña', 'sale la 6K']] },
+  { titulo: 'Anotar quién pasa', foto: via, puestos: [['h1', 'Punto 1', 'km 3'], ['h2', 'Punto 2', 'km 5,2'], ['h3', 'Punto 3', 'km 8']] },
+  { titulo: 'Recibir en la meta', foto: meta, puestos: [['meta1', 'Persona 1', 'Sucre'], ['meta2', 'Persona 2', 'Sucre']] },
+];
+
+/** La prueba cuenta la carrera en orden: dice cuál es el siguiente lugar por tocar. */
+function siguientePaso(eventos: Evento[]): { ir: string; texto: string } {
+  const anoto = (tipo: string) =>
+    eventos.some((e) => e.clase === 'marca' && !e.anulada && e.dorsal !== null && e.colaborador !== COMPANERO && puestoPorId(e.puesto)?.tipo === tipo);
+  if (!largadaDe(eventos, '10k')) return { ir: 'bolivar', texto: 'Paso 1 de 5. Son las 6:45. Da la largada de la 10K: toca Bolívar.' };
+  if (!largadaDe(eventos, '6k')) return { ir: 'pena', texto: 'Paso 2 de 5. Ahora sale la 6K: toca La Peña.' };
+  if (!anoto('paso')) return { ir: 'h1', texto: 'Paso 3 de 5. Imagina que pasaron 20 minutos. Toca Punto 1.' };
+  if (!anoto('meta')) return { ir: 'meta1', texto: 'Paso 4 de 5. Ya van llegando a Sucre. En la meta, toca Persona 1.' };
+  return { ir: '', texto: 'Paso 5 de 5. Mira cómo quedó la carrera: toca Ver los tiempos.' };
+}
 
 export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => void; verClasificacion: () => void }) {
-  const { colaborador, sinSenal } = useTienda();
+  const { colaborador, sinSenal, eventos } = useTienda();
   const [nombre, setNombre] = useState(colaborador);
   const [pidiendoNombre, setPidiendoNombre] = useState(!colaborador);
   const [falta, setFalta] = useState(false);
@@ -27,10 +49,12 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
     scrollTo(0, 0);
   }
 
+  const paso = siguientePaso(eventos);
+  const conGuia = recordado('guia') !== 'no';
+
   if (pidiendoNombre) {
     return (
-      <main className="telefono noche entrada">
-        <Montanas />
+      <main className="telefono noche entrada" style={{ backgroundImage: `linear-gradient(#16042e40, #16042e4d 40%, #16042e 72%), url(${salida})` }}>
         <header>
           <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="84" height="84" />
           <h1>Bolívar<br />Sucre</h1>
@@ -46,54 +70,39 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
   }
 
   return (
-    <main className="telefono noche entrada lugares">
-      <Montanas />
+    <main className="telefono noche lugares">
       <header>
-        <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="64" height="64" />
+        <img src={logo} alt="¼ Maratón Bolívar - Sucre" width="62" height="62" />
         <div>
-          <h2>Hola, {colaborador}.<br />Toca el lugar donde estás</h2>
+          <h1>Hola, {colaborador}</h1>
           <button className="texto claro" onClick={() => setPidiendoNombre(true)}>No soy {colaborador}</button>
         </div>
       </header>
-      <ol className="ruta">
-        {PUESTOS.map((p) => (
-          <li key={p.id} className={`${p.tipo} ${p.modalidad ? `m${p.modalidad}` : ''}`}>
-            <button onClick={() => entrar(p.id)}>
-              <span className="km">{String(p.km).replace('.', ',')}<small>km</small></span>
-              <span className="nombre"><b>{p.nombre}</b>{AYUDA[p.tipo]}</span>
-              <svg viewBox="0 0 24 24" aria-hidden><path d="m9 4 8 8-8 8" /></svg>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <button className="borde claro" onClick={verClasificacion}>Ver la clasificación</button>
-      <button className="texto claro" onClick={() => setEnsayo(true)}>Ensayo con corredores inventados: opciones</button>
+      <Guia>{paso.texto}</Guia>
+      {GRUPOS.map((g) => (
+        <section key={g.titulo} className="tarea" style={{ backgroundImage: `linear-gradient(90deg, #16042ef0 8%, #16042e80 75%), url(${g.foto})` }}>
+          <h2>{g.titulo}</h2>
+          <div>
+            {g.puestos.map(([id, nombre, detalle]) => (
+              <button key={id} className={`placa ${conGuia && paso.ir === id ? 'sigue' : ''}`} onClick={() => entrar(id)}>
+                <b>{nombre}</b>{detalle}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <button className={`placa tiempos ${conGuia && paso.ir === '' ? 'sigue' : ''}`} onClick={verClasificacion}><b>Ver los tiempos</b></button>
+      <button className="texto claro" onClick={() => setEnsayo(true)}>Es una prueba con corredores inventados: opciones</button>
       {ensayo && (
-        <Hoja titulo="Ensayo" cerrar={() => setEnsayo(false)}>
+        <Hoja titulo="Opciones de la prueba" cerrar={() => setEnsayo(false)}>
           <label className="interruptor">
             <input id="sin-senal" type="checkbox" checked={sinSenal} onChange={(e) => ponerSinSenal(e.target.checked)} />
             <span><b>Fingir que no hay señal</b>Registra corredores así, apágalo y mira cómo suben solos.</span>
           </label>
           <button className="borde" onClick={() => { recordar('guia', ''); setEnsayo(false); }}>Mostrar la guía otra vez</button>
-          <button className="borde" onClick={() => { void reiniciarEnsayo(false); setEnsayo(false); }}>Carrera a medio camino</button>
-          <button className="borde" onClick={() => { void reiniciarEnsayo(true); setEnsayo(false); }}>Empezar desde la largada</button>
+          <button className="borde" onClick={() => { recordar('guia', ''); void reiniciarEnsayo(); setEnsayo(false); }}>Empezar la prueba de nuevo</button>
         </Hoja>
       )}
     </main>
   );
 }
-
-const Montanas = () => (
-  <svg className="montanas" viewBox="0 0 480 360" preserveAspectRatio="xMidYMin slice" aria-hidden>
-    <defs>
-      <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4A1580" /><stop offset=".55" stopColor="#B52C74" /><stop offset="1" stopColor="#FF8A5C" /></linearGradient>
-      <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#2B0A52" /><stop offset="1" stopColor="#16042E" /></linearGradient>
-    </defs>
-    <path fill="url(#cielo)" d="M0 0h480v360H0z" />
-    <circle cx="352" cy="150" r="34" fill="#FFD9A8" />
-    <path fill="#8A2A78" d="M0 178c40-10 62-44 96-52 26-6 40 22 66 18 34-6 50-58 84-60 30-2 44 48 78 56 40 10 70-26 104-22 20 2 34 18 52 26v216H0z" />
-    <path fill="#5A1C70" d="M0 214c34-4 58-34 92-34 38 0 58 34 98 30 42-4 62-52 104-50 40 2 54 44 92 48 34 4 60-20 94-16v168H0z" />
-    <path fill="#6E2580" d="M294 160c40 2 54 44 92 48-30 6-52-2-70-16-10-8-16-20-22-32z" />
-    <path fill="url(#base)" d="M0 262c50 6 78-26 124-24 54 2 74 40 128 38 50-2 76-42 128-38 40 2 66 22 100 20v102H0z" />
-  </svg>
-);

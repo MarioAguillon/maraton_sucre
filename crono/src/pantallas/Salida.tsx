@@ -5,6 +5,7 @@ import { Marco } from '../componentes/Marco';
 import { Cifras, useAhora } from '../componentes/Reloj';
 import { vibrar } from '../componentes/aviso';
 import { darLargada, useTienda } from '../datos/tienda';
+import foto from '../fotos/salida.webp';
 import { horaDelDia } from '../reglas/formato';
 import { largadaDe } from '../reglas/registro';
 import type { Puesto } from '../tipos';
@@ -28,30 +29,30 @@ export function Salida({ puesto, volver }: { puesto: Puesto; volver: () => void 
     <Marco puesto={puesto} volver={volver} solo={mod.id}>
       <Guia>
         {largada
-          ? 'El reloj de arriba ya está corriendo. Toca la flecha para probar otro lugar.'
+          ? 'El reloj de arriba ya está corriendo. Toca Listo para seguir.'
           : armada
-            ? '¡Salieron! Toca otra vez el botón, ahora verde.'
+            ? '¡Salieron! Toca el botón verde.'
             : 'Imagina que los corredores están listos. Toca el botón rojo.'}
       </Guia>
-      <section className={`largada m${mod.id}`}>
-        <p className="gran-cifra"><strong>{cuantos}</strong> corredores<br />de {mod.nombre} en la línea</p>
+      <section className={`largada m${mod.id}`} style={{ backgroundImage: `linear-gradient(#16042ecc, #16042e73 45%, #16042ee6), url(${foto})` }}>
         {largada ? (
           <div className="dada">
             <h2>¡Salieron!</h2>
-            <p>Largada a las <b>{horaDelDia(largada.hora)}</b></p>
-            <p>Ya puedes guardar el celular. Si hubo un error, avisa al comité para anularla.</p>
+            <p>{cuantos} corredores de {mod.nombre}, a las <b>{horaDelDia(largada.hora)}</b></p>
+            <p>Ya puedes guardar el celular. Si hubo un error, avisa al comité.</p>
+            <button className="placa" onClick={volver}><b>Listo</b></button>
           </div>
         ) : (
           <>
-            <p className="hora-dia"><Cifras>{horaDelDia(ahora)}</Cifras></p>
+            <p className="gran-cifra"><strong>{cuantos}</strong> corredores listos<br />en {mod.lugarSalida}</p>
             <button className={`pito ${armada ? 'armada' : ''}`} onClick={() => {
               if (!armada) return setArmada(true);
               void darLargada(mod.id, Date.now());
               vibrar(true);
             }}>
-              {armada ? '¡Ya! Confirmar' : 'Dar la largada'}
+              <span>{armada ? '¡Ya!' : <>Dar la<br />largada</>}</span>
             </button>
-            <p className="nota">{armada ? 'Toca otra vez justo cuando salgan.' : 'Pide un segundo toque para evitar errores.'}</p>
+            <p className="nota">{armada ? 'Toca otra vez justo cuando salgan' : <>Son las <Cifras>{horaDelDia(ahora)}</Cifras></>}</p>
           </>
         )}
       </section>

@@ -28,11 +28,11 @@ export function Marco({ puesto, volver, solo, children }: {
           </button>
           <div><h1>{puesto.nombre}</h1><p>{colaborador}</p></div>
           <Subida />
+          {puesto.tipo !== 'salida' && <button className="corregir" onClick={() => setMarcas(true)}>Corregir</button>}
         </header>
         <Relojes solo={solo} />
       </div>
       {children}
-      {puesto.tipo !== 'salida' && <button className="ver-marcas" onClick={() => setMarcas(true)}>Ver y corregir registros</button>}
       {marcas && <Marcas puesto={puesto} cerrar={() => setMarcas(false)} />}
     </main>
   );

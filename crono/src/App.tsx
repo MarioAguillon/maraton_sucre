@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { puestoPorId } from './carrera';
-import { recordado, recordar, useTienda } from './datos/tienda';
+import { adelantarEnsayo, recordado, recordar, useTienda } from './datos/tienda';
 import { Clasificacion } from './pantallas/Clasificacion';
 import { Entrar } from './pantallas/Entrar';
 import { Meta } from './pantallas/Meta';
@@ -13,6 +13,8 @@ export function App() {
   const { listo, colaborador } = useTienda();
   const [vista, setVista] = useState(() => recordado('vista'));
   const ir = (v: string) => {
+    const p = puestoPorId(v);
+    if (p && p.tipo !== 'salida') adelantarEnsayo(v);
     recordar('vista', v);
     setVista(v);
     scrollTo(0, 0);
