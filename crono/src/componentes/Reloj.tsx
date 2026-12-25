@@ -30,7 +30,7 @@ export function Relojes() {
         return (
           <div key={m} className={`reloj m${m}`}>
             <b>{MODALIDADES[m].nombre}</b>
-            {l ? <Cifras>{tiempo(ahora - l.hora)}</Cifras> : <em>Sin largada</em>}
+            {l ? <Cifras>{tiempo(ahora - l.hora)}</Cifras> : <em>Sin salir</em>}
           </div>
         );
       })}

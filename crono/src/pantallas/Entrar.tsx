@@ -18,9 +18,9 @@ function siguientePaso(eventos: Evento[], faltanNumeros: number): { ir: string; 
     eventos.some((e) => e.clase === 'marca' && !e.anulada && e.dorsal !== null && e.colaborador !== COMPANERO && puestoPorId(e.puesto)?.tipo === tipo);
   const salieron = largadaDe(eventos, '10k') && largadaDe(eventos, '6k');
   if (!salieron && faltanNumeros === SIN_NUMERO) return { ir: 'numeros', texto: 'Paso 1 de 5. Es el día antes. Entrega un número: toca el botón amarillo.' };
-  if (!salieron) return { ir: 'largadas', texto: 'Paso 2 de 5. Hoy es la carrera y tú estás en Sucre. Da las dos largadas.' };
-  if (!anoto('paso')) return { ir: 'h1', texto: 'Paso 3 de 5. Imagina que pasaron 20 minutos. Toca Punto 1.' };
-  if (!anoto('meta')) return { ir: 'meta1', texto: 'Paso 4 de 5. Ya van llegando a Sucre. En la meta, toca Persona 1.' };
+  if (!salieron) return { ir: 'largadas', texto: 'Paso 2 de 5. Hoy es la carrera y tú estás en Sucre. Toca Largadas.' };
+  if (!anoto('paso')) return { ir: 'h1', texto: 'Paso 3 de 5. Imagina que pasaron 20 minutos. Ahora estás en la hidratación: toca Punto 1.' };
+  if (!anoto('meta')) return { ir: 'meta', texto: 'Paso 4 de 5. Ya van llegando a Sucre. Toca Llegadas.' };
   return { ir: '', texto: 'Paso 5 de 5. Mira cómo quedó la carrera: toca Ver los tiempos.' };
 }
 
@@ -51,9 +51,8 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
 
   const grupos: { titulo: string; foto: string; puestos: [string, string, string][] }[] = [
     { titulo: 'Entregar números', foto: numeros, puestos: [['numeros', faltanNumeros ? `Faltan ${faltanNumeros}` : 'Ver lista', 'el día antes']] },
-    { titulo: 'Dar las largadas', foto: salida, puestos: [['largadas', '10K y 6K', 'desde Sucre']] },
-    { titulo: 'Anotar quién pasa', foto: via, puestos: [['h1', 'Punto 1', 'hidratación'], ['h2', 'Punto 2', 'hidratación']] },
-    { titulo: 'Recibir en la meta', foto: meta, puestos: [['meta1', 'Persona 1', 'Sucre'], ['meta2', 'Persona 2', 'Sucre']] },
+    { titulo: 'Estoy en Sucre', foto: meta, puestos: [['largadas', 'Largadas', '10K y 6K'], ['meta', 'Llegadas', 'a la meta']] },
+    { titulo: 'Estoy en la hidratación', foto: via, puestos: [['h1', 'Punto 1', 'quién pasa'], ['h2', 'Punto 2', 'quién pasa']] },
   ];
 
   if (pidiendoNombre) {
@@ -101,7 +100,7 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
         <Hoja titulo="Opciones de la prueba" cerrar={() => setEnsayo(false)}>
           <label className="interruptor">
             <input id="sin-senal" type="checkbox" checked={sinSenal} onChange={(e) => ponerSinSenal(e.target.checked)} />
-            <span><b>Fingir que no hay señal</b>Registra corredores así, apágalo y mira cómo suben solos.</span>
+            <span><b>Fingir que no hay internet</b>Registra corredores así, apágalo y mira cómo suben solos.</span>
           </label>
           <button className="borde" onClick={() => { recordar('guia', ''); setEnsayo(false); }}>Mostrar la guía otra vez</button>
           <button className="borde" onClick={() => { recordar('guia', ''); void reiniciarEnsayo(); setEnsayo(false); }}>Empezar la prueba de nuevo</button>

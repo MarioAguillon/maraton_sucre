@@ -9,7 +9,7 @@ interface Esquema extends DBSchema {
 let db: Promise<IDBPDatabase<Esquema>> | undefined;
 
 const abrir = () =>
-  (db ??= openDB<Esquema>('crono-v3', 1, {
+  (db ??= openDB<Esquema>('crono-v4', 1, {
     upgrade(d) {
       d.createObjectStore('eventos', { keyPath: 'id' });
       d.createObjectStore('inscritos', { keyPath: 'id' });

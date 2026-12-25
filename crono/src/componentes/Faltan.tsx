@@ -9,12 +9,11 @@ export function Faltan({ puesto }: { puesto: Puesto }) {
   const { corredores, eventos } = useTienda();
   const [abierta, setAbierta] = useState(false);
   const f = faltantes(puesto, corredores, eventos);
-  if (!f.length) return <p className="faltan listo">Ya pasaron todos, puedes irte</p>;
+  if (!f.length) return <p className="faltan listo">Ya pasaron todos</p>;
   return (
     <>
       <button className="faltan" onClick={() => setAbierta(true)}>
-        <b>Faltan {f.length}</b>
-        <span>{f.map((c) => c.dorsal).join('  ')}</span>
+        Faltan {f.length}
       </button>
       {abierta && (
         <Hoja titulo={`Faltan ${f.length} por pasar`} cerrar={() => setAbierta(false)}>

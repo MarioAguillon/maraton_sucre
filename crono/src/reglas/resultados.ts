@@ -1,4 +1,4 @@
-import { DIFERENCIA_META_MS, MODALIDADES, PUESTOS, RITMO_MINIMO_S_KM, pasaPor } from '../carrera';
+import { MODALIDADES, PUESTOS, RITMO_MINIMO_S_KM, pasaPor } from '../carrera';
 import type { Corredor, Evento, Marca } from '../tipos';
 import { largadaDe, marcasDe } from './registro';
 
@@ -36,21 +36,15 @@ export function calcularResultados(corredores: Corredor[], eventos: Evento[]): R
       if (n && !pasaPor(corredor.modalidad, p)) alertas.push(`Registrado en ${p.nombre}, que no es de su carrera`);
     }
 
-    const pasos = PUESTOS.filter((p) => p.tipo === 'paso' && pasaPor(corredor.modalidad, p)).map((p) => ({
+    // Un punto donde nadie anotó no se atendió: no cuenta como faltante.
+    const pasos = PUESTOS.filter((p) => p.tipo === 'paso' && porPuesto.get(p.id)!.length > 0 && pasaPor(corredor.modalidad, p)).map((p) => ({
       nombre: p.nombre,
       km: redondear(p.km - mod.salidaKm),
       hora: de(p.id)[0]?.hora as number | undefined,
     }));
 
-    const a = de('meta1')[0]?.hora;
-    const b = de('meta2')[0]?.hora;
-    const llegada = a === undefined ? b : b === undefined ? a : Math.min(a, b);
-    if (llegada !== undefined) {
-      if (a === undefined || b === undefined) alertas.push('Solo una persona lo marcó en la meta');
-      else if (Math.abs(a - b) > DIFERENCIA_META_MS)
-        alertas.push(`En la meta hay ${Math.round(Math.abs(a - b) / 1000)} segundos de diferencia`);
-      for (const p of pasos) if (p.hora === undefined) alertas.push(`Sin registro en ${p.nombre}`);
-    }
+    const llegada = de('meta')[0]?.hora as number | undefined;
+    if (llegada !== undefined) for (const p of pasos) if (p.hora === undefined) alertas.push(`Sin registro en ${p.nombre}`);
 
     const parciales: Parcial[] = [];
     let previo = { nombre: 'la salida', km: 0, hora: inicio };

@@ -33,7 +33,7 @@ export function inscritosDeEnsayo(): Inscrito[] {
 export const COMPANERO = 'Ensayo';
 
 /** Minuto de carrera en que cada puesto está interesante para practicar. */
-const MINUTO: Record<string, number> = { h1: 19.1, h2: 31, meta1: 36.2, meta2: 36.2 };
+const MINUTO: Record<string, number> = { h1: 19.1, h2: 31, meta: 36.2 };
 
 /**
  * Adelanta la carrera inventada hasta que haya corredores llegando al puesto,
@@ -54,7 +54,7 @@ export function adelantar(puesto: string, corredores: Corredor[], eventos: Event
     const sKm = c.modalidad === '10k' ? 205 + al * 215 : 290 + al * 240;
     for (const p of PUESTOS) {
       if (!pasaPor(c.modalidad, p) || hechas.has(`${p.id}-${c.dorsal}`)) continue;
-      const hora = inicio + Math.round((p.km - MODALIDADES[c.modalidad].salidaKm) * sKm * 1000) + (p.id === 'meta2' ? 600 : 0);
+      const hora = inicio + Math.round((p.km - MODALIDADES[c.modalidad].salidaKm) * sKm * 1000);
       if (hora >= ahora) continue;
       nuevos.push({ clase: 'marca', id: crypto.randomUUID(), puesto: p.id, dorsal: c.dorsal, hora, colaborador: COMPANERO, anulada: false, subida: true });
     }

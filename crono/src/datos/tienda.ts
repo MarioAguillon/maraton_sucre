@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Corredor, Evento, Inscrito, Largada, Marca, ModalidadId } from '../tipos';
 import { crearCola } from './cola';
-import { COMPANERO, adelantar, inscritosDeEnsayo } from './ensayo';
+import { adelantar, inscritosDeEnsayo } from './ensayo';
 import * as local from './local';
 
 interface Estado {
@@ -41,14 +41,14 @@ export const useTienda = () =>
 
 function leer(k: string) {
   try {
-    return localStorage.getItem(`crono-v3:${k}`) ?? '';
+    return localStorage.getItem(`crono-v4:${k}`) ?? '';
   } catch {
     return '';
   }
 }
 export const recordar = (k: string, v: string) => {
   try {
-    localStorage.setItem(`crono-v3:${k}`, v);
+    localStorage.setItem(`crono-v4:${k}`, v);
   } catch {
     // Navegador sin almacenamiento: se vuelve a preguntar la próxima vez.
   }
@@ -127,13 +127,7 @@ export function marcar(puesto: string, dorsal: number | null, hora: number): Mar
 /** Corrige o asigna el número conservando la hora; la marca original queda anulada. */
 export function ponerNumero(original: Marca, dorsal: number): Marca {
   const m: Marca = { ...nuevo(original.hora), clase: 'marca', puesto: original.puesto, dorsal, reemplaza: original.id };
-  // Ensayo: la otra persona de la meta registra al mismo corredor.
-  const otra = original.puesto === 'meta1' ? 'meta2' : original.puesto === 'meta2' ? 'meta1' : null;
-  const eco: Marca[] =
-    otra && !estado.eventos.some((e) => e.clase === 'marca' && e.puesto === otra && e.dorsal === dorsal && !e.anulada)
-      ? [{ ...nuevo(original.hora + 600), clase: 'marca', puesto: otra, dorsal, colaborador: COMPANERO }]
-      : [];
-  void aplicar([{ ...original, anulada: true, subida: false }, m, ...eco]);
+  void aplicar([{ ...original, anulada: true, subida: false }, m]);
   return m;
 }
 

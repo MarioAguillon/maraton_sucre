@@ -1,14 +1,30 @@
-import { useState, type ReactNode } from 'react';
-import { useTienda } from '../datos/tienda';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { ponerSinSenal, useTienda } from '../datos/tienda';
 import type { Puesto } from '../tipos';
-import { Marcas } from './Marcas';
 import { Relojes } from './Reloj';
 
+/** Dice si hay internet. En la prueba se puede tocar para quitarlo y devolverlo. */
 export function Subida() {
-  const { eventos, fallaGuardado } = useTienda();
+  const { eventos, fallaGuardado, sinSenal } = useTienda();
+  const conectado = useSyncExternalStore(oirRed, () => navigator.onLine);
   const n = eventos.filter((e) => !e.subida).length;
   if (fallaGuardado) return <span className="subida mal">El celular no está guardando</span>;
-  return <span className={`subida ${n ? 'espera' : ''}`}>{n ? `${n} por subir` : 'Todo subido'}</span>;
+  const sinRed = sinSenal || !conectado;
+  return (
+    <button className={`subida ${sinRed ? 'espera' : ''}`} onClick={() => ponerSinSenal(!sinSenal)}>
+      {sinRed ? 'Sin internet' : n ? 'Actualizando' : 'Con internet'}
+      {sinRed && n > 0 && <small>{n === 1 ? '1 guardado' : `${n} guardados`} aquí</small>}
+    </button>
+  );
+}
+
+function oirRed(f: () => void) {
+  addEventListener('online', f);
+  addEventListener('offline', f);
+  return () => {
+    removeEventListener('online', f);
+    removeEventListener('offline', f);
+  };
 }
 
 export function Barra({ titulo, detalle, volver, children }: { titulo: string; detalle: string; volver: () => void; children?: ReactNode }) {
@@ -29,18 +45,15 @@ export function Marco({ puesto, volver, children }: {
   children: ReactNode;
 }) {
   const { colaborador } = useTienda();
-  const [marcas, setMarcas] = useState(false);
   return (
     <main className="telefono puesto">
       <div className="noche">
         <Barra titulo={puesto.nombre} detalle={colaborador} volver={volver}>
           <Subida />
-          <button className="corregir" onClick={() => setMarcas(true)}>Corregir</button>
         </Barra>
         <Relojes />
       </div>
       {children}
-      {marcas && <Marcas puesto={puesto} cerrar={() => setMarcas(false)} />}
     </main>
   );
 }

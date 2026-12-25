@@ -17,7 +17,7 @@ const res = (cs: Corredor[], es: Evento[], d: number) => calcularResultados(cs, 
 /** Carrera limpia de 10K a 5 min/km. */
 const limpia = (d: number, t0 = 0) => [
   marca('h1', d, t0 + 15 * min), marca('h2', d, t0 + 26 * min),
-  marca('meta1', d, t0 + 52.5 * min), marca('meta2', d, t0 + 52.5 * min + 800),
+  marca('meta', d, t0 + 52.5 * min),
 ];
 
 describe('tiempos', () => {
@@ -29,14 +29,14 @@ describe('tiempos', () => {
 
   it('cada carrera usa su propia largada', () => {
     const cs = [c(1, '10k'), c(2, '6k')];
-    const es = [largada('10k', 0), largada('6k', 10 * min), marca('meta1', 1, 60 * min), marca('meta1', 2, 60 * min)];
+    const es = [largada('10k', 0), largada('6k', 10 * min), marca('meta', 1, 60 * min), marca('meta', 2, 60 * min)];
     expect(res(cs, es, 1).tiempoMs).toBe(60 * min);
     expect(res(cs, es, 2).tiempoMs).toBe(50 * min);
     expect(res(cs, es, 1).posicion).toBe(1);
     expect(res(cs, es, 2).posicion).toBe(1);
   });
 
-  it('una carrera limpia no tiene alertas y usa la llegada más temprana', () => {
+  it('una carrera limpia no tiene alertas', () => {
     const r = res([c(1, '10k')], [largada('10k', 0), ...limpia(1)], 1);
     expect(r.alertas).toEqual([]);
     expect(r.tiempoMs).toBe(52.5 * min);
@@ -45,7 +45,7 @@ describe('tiempos', () => {
 
   it('una largada anulada no cuenta', () => {
     const mala = { ...largada('10k', 0), anulada: true };
-    expect(res([c(1, '10k')], [mala, largada('10k', 5 * min), marca('meta1', 1, 55 * min)], 1).tiempoMs).toBe(50 * min);
+    expect(res([c(1, '10k')], [mala, largada('10k', 5 * min), marca('meta', 1, 55 * min)], 1).tiempoMs).toBe(50 * min);
   });
 
   it('ordena por tiempo y deja sin puesto a los retirados', () => {
@@ -57,14 +57,13 @@ describe('tiempos', () => {
 
 describe('alertas', () => {
   const alertas = (es: Evento[], m: ModalidadId = '10k') => res([c(1, m)], [largada(m, 0), ...es], 1).alertas.join('|');
-  it('punto saltado', () => expect(alertas(limpia(1).filter((e) => e.clase !== 'marca' || e.puesto !== 'h2'))).toBe('Sin registro en Punto 2'));
-  it('la 6K no necesita el punto 1', () => expect(alertas([marca('meta1', 1, 40 * min)], '6k')).not.toContain('Punto 1'));
+  it('punto saltado', () => expect(alertas([...limpia(1).filter((e) => e.clase !== 'marca' || e.puesto !== 'h2'), marca('h2', 7, 26 * min)])).toBe('Sin registro en Punto 2'));
+  it('un punto que nadie atendió no genera alertas', () => expect(alertas([marca('meta', 1, 50 * min)])).toBe(''));
+  it('la 6K no necesita el punto 1', () => expect(alertas([marca('meta', 1, 40 * min), marca('h1', 7, min)], '6k')).not.toContain('Punto 1'));
   it('ritmo imposible', () => expect(alertas([marca('h1', 1, 5 * min)])).toContain('Demasiado rápido'));
   it('orden imposible', () => expect(alertas([marca('h1', 1, 30 * min), marca('h2', 1, 20 * min)])).toContain('antes que en Punto 1'));
   it('puesto equivocado', () => expect(alertas([marca('h1', 1, 20 * min)], '6k')).toContain('no es de su carrera'));
   it('doble marca', () => expect(alertas([marca('h1', 1, 15 * min), marca('h1', 1, 16 * min)])).toContain('2 veces'));
-  it('meta no coincide', () => expect(alertas([marca('meta1', 1, 50 * min), marca('meta2', 1, 50 * min + 9000)])).toContain('9 segundos'));
-  it('meta con una sola persona', () => expect(alertas([marca('meta1', 1, 50 * min)])).toContain('Solo una persona'));
 });
 
 describe('registro', () => {

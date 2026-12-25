@@ -30,11 +30,11 @@ em { font-style: normal; }
 .noche { background: var(--noche); color: #fff; }
 
 /* La forma del escudo de la carrera manda en todos los botones */
-.placa, .borde, .seguir, .teclado button, .filtros button, .subida.espera, .subida.mal, .corregir {
+.placa, .borde, .seguir, .teclado button, .filtros button, .subida.espera, .subida.mal {
   --c: 13px;
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%);
 }
-.placa:focus-visible, .borde:focus-visible, .seguir:focus-visible, .teclado button:focus-visible, .corregir:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px #00b7e6; }
+.placa:focus-visible, .borde:focus-visible, .seguir:focus-visible, .teclado button:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px #00b7e6; }
 
 /* Nombre */
 .entrada { padding: 26px 20px 34px; background-size: cover; background-position: 50% 0; background-size: auto 78%; background-repeat: no-repeat; }
@@ -70,7 +70,6 @@ em { font-style: normal; }
 .guia { display: flex; align-items: center; gap: 12px; background: #ffd25e; color: var(--tinta); padding: 8px 16px; flex: none; }
 .guia p { flex: 1; font-size: 19px; line-height: 1.18; font-weight: 700; min-height: 45px; display: grid; align-items: center; }
 .guia button { flex: none; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.guia ~ .faltan:has(~ .fila) { display: none; }
 
 /* Barra y relojes */
 .barra { display: flex; align-items: center; gap: 6px; padding: 8px 14px 4px 4px; }
@@ -79,9 +78,11 @@ em { font-style: normal; }
 .barra > div { flex: 1; }
 .atras { width: 46px; height: 46px; display: grid; place-items: center; }
 .atras svg { width: 26px; fill: none; stroke: #fff; stroke-width: 3; }
-.subida { font-size: 15px; font-weight: 600; color: #7ff0b8; }
-.subida.espera { color: var(--noche); background: #ffd25e; padding: 4px 15px; }
-.subida.mal { color: #fff; background: var(--mal); padding: 4px 15px; }
+.subida { min-height: 44px; padding: 4px 15px; font-size: 16px; line-height: 1.1; font-weight: 700; color: #7ff0b8; }
+.subida:not(.espera, .mal) { text-decoration: underline; text-underline-offset: 4px; }
+.subida small { display: block; font-size: 14px; }
+.subida.espera { color: var(--noche); background: #ffd25e; }
+.subida.mal { color: #fff; background: var(--mal); }
 .relojes { display: flex; }
 .reloj { flex: 1; padding: 2px 16px 10px; color: var(--claro); }
 .reloj + .reloj { border-left: 1px solid #ffffff2e; }
@@ -92,14 +93,7 @@ em { font-style: normal; }
 .cifras i { font-style: normal; width: 0.5em; text-align: center; }
 .cifras i.dp { width: 0.25em; }
 
-/* Faltantes */
-.faltan { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 9px 16px; background: #efe9f7; text-align: left; }
-.faltan b { font-size: 20px; flex: none; }
-.faltan span { flex: 1; white-space: pre; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--suave); }
-.faltan.listo { background: var(--bien); color: #fff; font-weight: 700; font-size: 20px; }
-
 /* El número de papel, igual al de las camisetas */
-.zona-dorsal { padding: 12px 16px; flex: none; }
 .dorsal { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; min-height: 134px; padding: 30px 18px 22px; background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--tinta); }
 .dorsal::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
   --g: radial-gradient(circle, #fff 0 3.5px, #16042e 3.5px 5px, transparent 5.6px);
@@ -117,6 +111,18 @@ em { font-style: normal; }
 .dorsal.bien, .dorsal.mal { animation: prender 0.22s cubic-bezier(0.2, 1.4, 0.5, 1); }
 @keyframes prender { from { transform: scale(0.94) rotate(-0.8deg); } }
 
+/* Lo que está pasando: últimos registros, o el número que se escribe */
+.centro { flex: none; height: 170px; padding: 6px 16px 10px; display: grid; }
+.ultimos header { display: flex; justify-content: space-between; align-items: center; }
+.ultimos header .texto { font-size: 17px; }
+.faltan { min-height: 44px; font-size: 22px; font-weight: 700; }
+.faltan.listo { color: var(--bien); line-height: 44px; }
+.fila-paso { width: 100%; height: 36px; display: grid; grid-template-columns: 36px 1fr auto auto; gap: 12px; align-items: center; text-align: left; border-top: 1px solid var(--linea); }
+.fila-paso b { font: 400 23px/1 var(--cifra); color: var(--color, var(--mal)); }
+.fila-paso span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fila-paso time { color: var(--suave); font-size: 15px; font-variant-numeric: tabular-nums; }
+.fila-paso strong { font: 400 20px/1 var(--cifra); min-width: 58px; text-align: right; }
+
 /* Teclado */
 .teclado { flex: 1; min-height: 330px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr) 1.35fr; gap: 6px; padding: 10px 10px 12px; background: var(--noche); }
 .teclado button { background: #fff; color: var(--tinta); font: 400 34px/1 var(--cifra); }
@@ -128,7 +134,6 @@ em { font-style: normal; }
 .teclado .accion:disabled { background: #5b2748; color: #e5cbd6; }
 .teclado .accion:disabled svg { opacity: 0.45; }
 .teclado .accion:not(:disabled):active { background: #a80038; }
-.corregir { --c: 10px; min-height: 44px; padding: 0 17px; background: #4a1f86; font-weight: 700; font-size: 16px; }
 
 /* Largadas, las dos desde Sucre */
 .largadas { flex: 1; display: flex; flex-direction: column; background-size: cover; background-position: 60% 50%; }
@@ -162,18 +167,10 @@ em { font-style: normal; }
 .numeros .marca-t { color: var(--mal); font-weight: 700; }
 
 /* Meta */
-.llego { flex: 1 1 120px; min-height: 104px; background: var(--noche); padding: 10px 10px 8px; }
+.llego { flex: none; height: 104px; background: var(--noche); padding: 10px 10px 0; }
+.llego ~ .teclado { min-height: 290px; }
 .llego span { --c: 34px; display: grid; place-content: center; height: 100%; background: linear-gradient(#ff2d68, #c4003f); color: #fff; font: 400 54px/1 var(--cifra); clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%); }
 .llego:active span { background: #a80038; }
-.fila { display: flex; overflow-x: auto; background: #ffd25e; font-weight: 700; flex: none; }
-.guia ~ .fila { background: #efe9f7; }
-.fila li { flex: none; padding: 7px 16px; font-size: 18px; border-right: 1px solid #1f0a3c40; }
-.fila li span { margin-right: 10px; }
-.fila ~ .zona-dorsal { padding-block: 8px; }
-.fila ~ .zona-dorsal .dorsal { min-height: 118px; }
-.fila ~ .teclado { min-height: 270px; }
-.espera-llegada { padding: 18px 20px; display: grid; gap: 18px; align-content: center; flex: 1 1 200px; font-size: 20px; }
-.espera-llegada .dorsal { font-size: 17px; }
 
 /* Clasificación */
 .clasificacion { height: auto; }
@@ -228,24 +225,27 @@ th { font-weight: 600; color: var(--suave); }
   .reloj { padding-bottom: 5px; }
   .reloj .cifras { font-size: 32px; }
   .reloj em { line-height: 36px; }
-  .faltan { padding-block: 4px; }
-  .faltan:has(~ .fila) { display: none; }
   .guia { padding-block: 3px; }
   .guia p { font-size: 17px; min-height: 40px; }
-  .zona-dorsal, .fila ~ .zona-dorsal { padding-block: 6px; }
   .dorsal, .fila ~ .zona-dorsal .dorsal { min-height: 102px; padding: 24px 18px 18px; }
+  .centro { height: 120px; padding-block: 2px 6px; }
+  .ultimos header :is(.faltan, .texto) { min-height: 40px; line-height: 40px; }
+  .fila-paso:nth-of-type(3) { display: none; }
+  .dorsal { min-height: 102px; padding: 24px 18px 18px; }
   .dorsal strong { font-size: 50px; }
   .dorsal .franja { height: 22px; line-height: 22px; }
   .dorsal::after { height: 15px; }
+  .dorsal .quien { font-size: 20px; }
+  .dorsal.bien .detalle { font-size: 23px; }
+  .dorsal.bien p { line-height: 1.05; }
   .dorsal.mal .detalle { font-size: 17px; }
   .dorsal.mal .texto { min-height: 24px; font-size: 16px; }
   .teclado { min-height: 262px; gap: 4px; padding: 6px 8px 8px; }
-  .fila ~ .teclado { min-height: 206px; }
-  .fila ~ .teclado button { font-size: 25px; }
   .teclado .borrar.borrar { font-size: 18px; }
   .teclado .accion.accion { font-size: 26px; }
-  .fila li { padding-block: 4px; font-size: 16px; }
-  .llego { min-height: 70px; flex-basis: 70px; padding-block: 5px; }
+  .llego { height: 68px; padding-top: 6px; }
+  .llego ~ .teclado { min-height: 214px; }
+  .llego ~ .teclado button { font-size: 25px; }
   .llego span { font-size: 38px; }
   .pito { width: 160px; height: 176px; }
   .pito span { font-size: 28px; }

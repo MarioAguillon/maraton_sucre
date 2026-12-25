@@ -3,10 +3,9 @@ import { puestoPorId } from './carrera';
 import { adelantarEnsayo, recordado, recordar, useTienda } from './datos/tienda';
 import { Clasificacion } from './pantallas/Clasificacion';
 import { Entrar } from './pantallas/Entrar';
-import { Meta } from './pantallas/Meta';
-import { Paso } from './pantallas/Paso';
 import { Largadas } from './pantallas/Largadas';
 import { Numeros } from './pantallas/Numeros';
+import { Panel } from './pantallas/Panel';
 
 const CLASIFICACION = 'clasificacion';
 
@@ -26,7 +25,6 @@ export function App() {
   if (colaborador && vista === 'largadas') return <Largadas volver={volver} />;
   if (colaborador && vista === 'numeros') return <Numeros volver={volver} />;
   const puesto = colaborador ? puestoPorId(vista) : undefined;
-  if (puesto?.tipo === 'paso') return <Paso key={puesto.id} puesto={puesto} volver={volver} />;
-  if (puesto?.tipo === 'meta') return <Meta key={puesto.id} puesto={puesto} volver={volver} />;
+  if (puesto) return <Panel key={puesto.id} puesto={puesto} volver={volver} />;
   return <Entrar entrar={ir} verClasificacion={() => ir(CLASIFICACION)} />;
 }
