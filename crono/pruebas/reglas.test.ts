@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { puestoPorId } from '../src/carrera';
-import { ritmo, tiempo } from '../src/reglas/formato';
+import { leerHora, ritmo, tiempo } from '../src/reglas/formato';
+import { duenoDe, siguienteNumero } from '../src/reglas/numeros';
 import { faltantes, revisar } from '../src/reglas/registro';
 import { calcularResultados } from '../src/reglas/resultados';
 import type { Corredor, Evento, ModalidadId } from '../src/tipos';
 
-const c = (dorsal: number, modalidad: ModalidadId, retirado = false): Corredor => ({ dorsal, modalidad, retirado, nombre: `C${dorsal}`, categoria: '' });
+const c = (dorsal: number, modalidad: ModalidadId, retirado = false): Corredor => ({ id: String(dorsal), dorsal, modalidad, retirado, nombre: `C${dorsal}`, categoria: '' });
 let n = 0;
 const base = () => ({ id: String(++n), colaborador: '', anulada: false, subida: true });
 const min = 60_000;
@@ -15,7 +16,7 @@ const res = (cs: Corredor[], es: Evento[], d: number) => calcularResultados(cs, 
 
 /** Carrera limpia de 10K a 5 min/km. */
 const limpia = (d: number, t0 = 0) => [
-  marca('h1', d, t0 + 15 * min), marca('h2', d, t0 + 26 * min), marca('h3', d, t0 + 40 * min),
+  marca('h1', d, t0 + 15 * min), marca('h2', d, t0 + 26 * min),
   marca('meta1', d, t0 + 52.5 * min), marca('meta2', d, t0 + 52.5 * min + 800),
 ];
 
@@ -81,5 +82,28 @@ describe('registro', () => {
   it('cuenta solo a quienes deben pasar', () => {
     expect(faltantes(h1, cs, [marca('h1', 1, 0)]).map((x) => x.dorsal)).toEqual([4]);
     expect(faltantes(h2, cs, []).map((x) => x.dorsal)).toEqual([1, 2, 4]);
+  });
+});
+
+describe('entrega de números', () => {
+  const gente = [c(1, '10k'), c(3, '6k'), { ...c(0, '10k'), id: 'x', dorsal: null }];
+  it('propone el número libre más bajo', () => expect(siguienteNumero(gente)).toBe(2));
+  it('avisa si el número es de otra persona, no si es el suyo', () => {
+    expect(duenoDe(3, gente, gente[2])?.nombre).toBe('C3');
+    expect(duenoDe(3, gente, gente[1])).toBeUndefined();
+  });
+});
+
+describe('hora escrita a mano', () => {
+  const hoy = new Date(2027, 0, 9, 8).getTime();
+  it('entiende la hora con o sin dos puntos', () => {
+    const esperada = new Date(2027, 0, 9, 6, 45, 3).getTime();
+    expect(leerHora('6:45:03', hoy)).toBe(esperada);
+    expect(leerHora('064503', hoy)).toBe(esperada);
+  });
+  it('rechaza lo que no es una hora', () => {
+    expect(leerHora('', hoy)).toBeNull();
+    expect(leerHora('6:75:00', hoy)).toBeNull();
+    expect(leerHora('6:45', hoy)).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 export type ModalidadId = '10k' | '6k';
-export type TipoPuesto = 'salida' | 'paso' | 'meta';
+export type TipoPuesto = 'paso' | 'meta';
 
 export interface Modalidad {
   id: ModalidadId;
@@ -16,17 +16,20 @@ export interface Puesto {
   tipo: TipoPuesto;
   /** Kilómetro de la vía, medido desde Bolívar. */
   km: number;
-  /** Solo en las salidas: la carrera que arranca allí. */
-  modalidad?: ModalidadId;
 }
 
-export interface Corredor {
-  dorsal: number;
+/** Persona inscrita en la web. Sin dorsal mientras no reclame su número. */
+export interface Inscrito {
+  id: string;
+  dorsal: number | null;
   nombre: string;
   modalidad: ModalidadId;
   categoria: string;
   retirado: boolean;
 }
+
+/** Inscrito que ya tiene número y por eso se espera en la vía. */
+export type Corredor = Inscrito & { dorsal: number };
 
 interface Registro {
   /** Se crea en el celular: reintentar la subida nunca duplica. */

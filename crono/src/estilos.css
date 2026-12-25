@@ -51,7 +51,9 @@ em { font-style: normal; }
 .lugares header { display: flex; align-items: center; gap: 14px; padding: 14px 18px 12px; }
 .lugares h1 { font: 400 32px/1.15 var(--cifra); }
 .lugares header .texto { min-height: 30px; font-size: 16px; color: #d9cde9; }
-.tarea { flex: 1; background-size: cover; background-position: center; padding: 16px 16px 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 128px; }
+.tarea { flex: 1; background-size: cover; background-position: center; padding: 16px 16px 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 122px; }
+.tarea.una { flex-direction: row; align-items: center; justify-content: space-between; min-height: 96px; }
+.tarea.una div { flex: 0 0 45%; }
 .tarea + .tarea { border-top: 3px solid var(--noche); }
 .tarea h2 { font: 400 31px/1.1 var(--cifra); }
 .tarea div { display: flex; gap: 6px; }
@@ -86,8 +88,6 @@ em { font-style: normal; }
 .reloj b { display: block; font-size: 16px; line-height: 1.2; }
 .reloj .cifras { font-size: 44px; color: #fff; }
 .reloj em { display: block; font-size: 20px; line-height: 50px; color: #fff; }
-.reloj:only-child .cifras { font-size: 76px; }
-.reloj:only-child em { font-size: 30px; line-height: 84px; }
 .cifras { font-family: var(--cifra); font-weight: 400; line-height: 1.14; display: inline-flex; }
 .cifras i { font-style: normal; width: 0.5em; text-align: center; }
 .cifras i.dp { width: 0.25em; }
@@ -130,22 +130,36 @@ em { font-style: normal; }
 .teclado .accion:not(:disabled):active { background: #a80038; }
 .corregir { --c: 10px; min-height: 44px; padding: 0 17px; background: #4a1f86; font-weight: 700; font-size: 16px; }
 
-/* Salida */
-.largada { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 20px 20px; gap: 12px; background-size: cover; background-position: 60% 50%; background-color: var(--noche); color: #fff; }
-.gran-cifra { font-size: 24px; line-height: 1.12; font-weight: 700; }
-.gran-cifra strong { float: left; font: 400 62px/0.9 var(--cifra); color: var(--claro); margin-right: 14px; }
-.pito { flex: 1; width: min(100%, 330px); max-height: 370px; min-height: 200px; padding: 9px; background: #fff; }
+/* Largadas, las dos desde Sucre */
+.largadas { flex: 1; display: flex; flex-direction: column; background-size: cover; background-position: 60% 50%; }
+.largada { flex: 1; display: grid; grid-template-columns: 1fr 188px; align-items: center; gap: 14px; padding: 12px 18px; }
+.largada + .largada { border-top: 3px solid var(--noche); }
+.largada h2 { font: 400 40px/1.12 var(--cifra); }
+.largada .cual { font: 400 28px/1.2 var(--cifra); color: var(--claro); }
+.largada p { font-size: 18px; font-weight: 600; }
+.largada .texto { font-size: 17px; }
+.largada.corriendo { grid-template-columns: 1fr; align-content: center; gap: 0; background: #007a45d9; }
+.largada.corriendo > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 14px; }
+.largada.corriendo > div > :nth-child(n + 3) { grid-column: 1 / -1; }
+.largada.corriendo .cual { color: #fff; }
+.largada.corriendo .cifras { font-size: 84px; order: -1; }
+.pito { width: 188px; height: 210px; padding: 6px; background: #fff; }
 .pito, .pito span { clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
-.pito span { height: 100%; display: grid; place-content: center; background: linear-gradient(#ff2d68, #c4003f); font: 400 54px/1.1 var(--cifra); color: #fff; }
+.pito span { height: 100%; display: grid; place-content: center; background: linear-gradient(#ff2d68, #c4003f); font: 400 33px/1.14 var(--cifra); color: #fff; }
 .pito:active { transform: scale(0.97); }
 .pito:focus-visible { outline: 0; background: #00b7e6; }
 .pito.armada { background: #ffd25e; }
-.pito.armada span { background: linear-gradient(#00a35c, #00693b); font-size: 92px; }
-.nota { font-size: 20px; font-weight: 600; min-height: 32px; }
-.nota .cifras { font-size: 24px; }
-.dada { margin: auto; width: 100%; display: grid; gap: 10px; font-size: 21px; text-align: center; }
-.dada h2 { font: 400 76px/1.1 var(--cifra); }
-.dada .placa { --c: 20px; margin-top: 18px; min-height: 72px; }
+.pito.armada span { background: linear-gradient(#00a35c, #00693b); }
+.hora { display: grid; gap: 10px; }
+.hora input { height: 72px; border: 2px solid var(--tinta); border-radius: 4px; background: #fff; text-align: center; font: 400 42px/1 var(--cifra); }
+.hora input::placeholder { color: #b5a9c6; }
+.falla { color: var(--mal); font-weight: 700; }
+
+/* Entregar números */
+.numeros { height: auto; }
+.numeros .tabla button { grid-template-columns: 58px 1fr auto; }
+.papel.sin { color: var(--mal); border-style: dashed; }
+.numeros .marca-t { color: var(--mal); font-weight: 700; }
 
 /* Meta */
 .llego { flex: 1 1 120px; min-height: 104px; background: var(--noche); padding: 10px 10px 8px; }
@@ -181,7 +195,6 @@ em { font-style: normal; }
 .tabla .nombre em { color: var(--mal); font-weight: 700; }
 .marca-t { font-weight: 600; }
 .marca-t .cifras { font-size: 24px; }
-.anular { margin: 24px 16px 28px; }
 
 /* Hoja inferior y piezas comunes */
 .hoja { width: 100%; max-width: 480px; max-height: 88dvh; margin: auto auto 0; border: 0; padding: 0; color: var(--tinta); background: #fff; border-radius: 10px 10px 0 0; animation: subir 0.22s ease-out; }
@@ -215,8 +228,6 @@ th { font-weight: 600; color: var(--suave); }
   .reloj { padding-bottom: 5px; }
   .reloj .cifras { font-size: 32px; }
   .reloj em { line-height: 36px; }
-  .reloj:only-child .cifras { font-size: 52px; }
-  .reloj:only-child em { line-height: 58px; }
   .faltan { padding-block: 4px; }
   .faltan:has(~ .fila) { display: none; }
   .guia { padding-block: 3px; }
@@ -236,6 +247,11 @@ th { font-weight: 600; color: var(--suave); }
   .fila li { padding-block: 4px; font-size: 16px; }
   .llego { min-height: 70px; flex-basis: 70px; padding-block: 5px; }
   .llego span { font-size: 38px; }
-  .tarea { min-height: 126px; padding-block: 10px 12px; gap: 8px; }
+  .pito { width: 160px; height: 176px; }
+  .pito span { font-size: 28px; }
+  .largada { grid-template-columns: 1fr 160px; }
+  .largada h2 { font-size: 32px; }
+  .largada.corriendo .cifras { font-size: 64px; }
+  .tarea { min-height: 116px; padding-block: 10px 12px; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

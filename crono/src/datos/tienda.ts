@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
-import type { Corredor, Evento, Largada, Marca, ModalidadId } from '../tipos';
+import type { Corredor, Evento, Inscrito, Largada, Marca, ModalidadId } from '../tipos';
 import { crearCola } from './cola';
-import { COMPANERO, adelantar, corredoresDeEnsayo } from './ensayo';
+import { COMPANERO, adelantar, inscritosDeEnsayo } from './ensayo';
 import * as local from './local';
 
 interface Estado {
   listo: boolean;
   eventos: Evento[];
+  inscritos: Inscrito[];
+  /** Los inscritos que ya tienen número. */
   corredores: Corredor[];
   colaborador: string;
   /** Solo en el ensayo: finge que el celular se quedó sin señal. */
@@ -18,6 +20,7 @@ interface Estado {
 let estado: Estado = {
   listo: false,
   eventos: [],
+  inscritos: [],
   corredores: [],
   colaborador: leer('colaborador'),
   sinSenal: false,
@@ -38,14 +41,14 @@ export const useTienda = () =>
 
 function leer(k: string) {
   try {
-    return localStorage.getItem(`crono-v2:${k}`) ?? '';
+    return localStorage.getItem(`crono-v3:${k}`) ?? '';
   } catch {
     return '';
   }
 }
 export const recordar = (k: string, v: string) => {
   try {
-    localStorage.setItem(`crono-v2:${k}`, v);
+    localStorage.setItem(`crono-v3:${k}`, v);
   } catch {
     // Navegador sin almacenamiento: se vuelve a preguntar la próxima vez.
   }
@@ -93,6 +96,11 @@ async function aplicar(nuevos: Evento[]) {
   void cola.vaciar();
 }
 
+const conNumero = (inscritos: Inscrito[]) => ({
+  inscritos,
+  corredores: inscritos.filter((i): i is Corredor => i.dorsal !== null),
+});
+
 const nuevo = (hora: number) => ({
   id: crypto.randomUUID(),
   hora,
@@ -101,9 +109,13 @@ const nuevo = (hora: number) => ({
   subida: false,
 });
 
+/** Da la largada o corrige su hora: la anterior queda anulada en el historial. */
 export function darLargada(modalidad: ModalidadId, hora: number) {
   const l: Largada = { ...nuevo(hora), clase: 'largada', modalidad };
-  return aplicar([l]);
+  const previas = estado.eventos
+    .filter((e) => e.clase === 'largada' && e.modalidad === modalidad && !e.anulada)
+    .map((e) => ({ ...e, anulada: true, subida: false }));
+  return aplicar([...previas, l]);
 }
 
 export function marcar(puesto: string, dorsal: number | null, hora: number): Marca {
@@ -127,11 +139,13 @@ export function ponerNumero(original: Marca, dorsal: number): Marca {
 
 export const anular = (e: Evento) => aplicar([{ ...e, anulada: true, subida: false }]);
 
-export async function cambiarRetiro(c: Corredor) {
-  const n = { ...c, retirado: !c.retirado };
-  poner({ corredores: estado.corredores.map((x) => (x.dorsal === c.dorsal ? n : x)) });
-  await local.guardarCorredor(n).catch(() => poner({ fallaGuardado: true }));
+async function cambiarInscrito(n: Inscrito) {
+  poner(conNumero(estado.inscritos.map((x) => (x.id === n.id ? n : x))));
+  await local.guardarInscrito(n).catch(() => poner({ fallaGuardado: true }));
 }
+
+export const cambiarRetiro = (c: Inscrito) => cambiarInscrito({ ...c, retirado: !c.retirado });
+export const entregarNumero = (c: Inscrito, dorsal: number | null) => cambiarInscrito({ ...c, dorsal });
 
 export function ponerColaborador(colaborador: string) {
   recordar('colaborador', colaborador);
@@ -145,9 +159,9 @@ export function ponerSinSenal(sinSenal: boolean) {
 
 /** Deja el ensayo como nuevo: nadie ha salido todavía. */
 export async function reiniciarEnsayo() {
-  const corredores = corredoresDeEnsayo();
-  poner({ corredores, eventos: [], listo: true });
-  await local.reemplazarTodo([], corredores).catch(() => poner({ fallaGuardado: true }));
+  const inscritos = inscritosDeEnsayo();
+  poner({ ...conNumero(inscritos), eventos: [], listo: true });
+  await local.reemplazarTodo([], inscritos).catch(() => poner({ fallaGuardado: true }));
 }
 
 export function adelantarEnsayo(puesto: string) {
@@ -159,8 +173,8 @@ export function adelantarEnsayo(puesto: string) {
 
 export async function iniciar() {
   try {
-    const { eventos, corredores } = await local.leerTodo();
-    if (corredores.length) poner({ eventos, corredores, listo: true });
+    const { eventos, inscritos } = await local.leerTodo();
+    if (inscritos.length) poner({ ...conNumero(inscritos), eventos, listo: true });
     else await reiniciarEnsayo();
   } catch {
     await reiniciarEnsayo();

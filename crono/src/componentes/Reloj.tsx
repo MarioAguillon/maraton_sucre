@@ -3,7 +3,6 @@ import { MODALIDADES, ORDEN_MODALIDADES } from '../carrera';
 import { useTienda } from '../datos/tienda';
 import { tiempo } from '../reglas/formato';
 import { largadaDe } from '../reglas/registro';
-import type { ModalidadId } from '../tipos';
 
 export function useAhora() {
   const [ahora, setAhora] = useState(Date.now);
@@ -21,12 +20,12 @@ export const Cifras = ({ children }: { children: string }) => (
   </span>
 );
 
-export function Relojes({ solo }: { solo?: ModalidadId }) {
+export function Relojes() {
   const { eventos } = useTienda();
   const ahora = useAhora();
   return (
     <div className="relojes">
-      {ORDEN_MODALIDADES.filter((m) => !solo || m === solo).map((m) => {
+      {ORDEN_MODALIDADES.map((m) => {
         const l = largadaDe(eventos, m);
         return (
           <div key={m} className={`reloj m${m}`}>

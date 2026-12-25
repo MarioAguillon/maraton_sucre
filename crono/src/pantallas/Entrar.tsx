@@ -2,34 +2,30 @@ import { useRef, useState, type FormEvent } from 'react';
 import { puestoPorId } from '../carrera';
 import { Guia } from '../componentes/Guia';
 import { Hoja } from '../componentes/Hoja';
-import { COMPANERO } from '../datos/ensayo';
+import { COMPANERO, SIN_NUMERO } from '../datos/ensayo';
 import { ponerColaborador, ponerSinSenal, recordado, recordar, reiniciarEnsayo, useTienda } from '../datos/tienda';
 import meta from '../fotos/meta.webp';
+import numeros from '../fotos/numeros.webp';
 import salida from '../fotos/salida.webp';
 import via from '../fotos/via.webp';
 import logo from '../logo.webp';
 import { largadaDe } from '../reglas/registro';
 import type { Evento } from '../tipos';
 
-const GRUPOS: { titulo: string; foto: string; puestos: [string, string, string][] }[] = [
-  { titulo: 'Dar la largada', foto: salida, puestos: [['bolivar', 'Bolívar', 'sale la 10K'], ['pena', 'La Peña', 'sale la 6K']] },
-  { titulo: 'Anotar quién pasa', foto: via, puestos: [['h1', 'Punto 1', 'km 3'], ['h2', 'Punto 2', 'km 5,2'], ['h3', 'Punto 3', 'km 8']] },
-  { titulo: 'Recibir en la meta', foto: meta, puestos: [['meta1', 'Persona 1', 'Sucre'], ['meta2', 'Persona 2', 'Sucre']] },
-];
-
 /** La prueba cuenta la carrera en orden: dice cuál es el siguiente lugar por tocar. */
-function siguientePaso(eventos: Evento[]): { ir: string; texto: string } {
+function siguientePaso(eventos: Evento[], faltanNumeros: number): { ir: string; texto: string } {
   const anoto = (tipo: string) =>
     eventos.some((e) => e.clase === 'marca' && !e.anulada && e.dorsal !== null && e.colaborador !== COMPANERO && puestoPorId(e.puesto)?.tipo === tipo);
-  if (!largadaDe(eventos, '10k')) return { ir: 'bolivar', texto: 'Paso 1 de 5. Son las 6:45. Da la largada de la 10K: toca Bolívar.' };
-  if (!largadaDe(eventos, '6k')) return { ir: 'pena', texto: 'Paso 2 de 5. Ahora sale la 6K: toca La Peña.' };
+  const salieron = largadaDe(eventos, '10k') && largadaDe(eventos, '6k');
+  if (!salieron && faltanNumeros === SIN_NUMERO) return { ir: 'numeros', texto: 'Paso 1 de 5. Es el día antes. Entrega un número: toca el botón amarillo.' };
+  if (!salieron) return { ir: 'largadas', texto: 'Paso 2 de 5. Hoy es la carrera y tú estás en Sucre. Da las dos largadas.' };
   if (!anoto('paso')) return { ir: 'h1', texto: 'Paso 3 de 5. Imagina que pasaron 20 minutos. Toca Punto 1.' };
   if (!anoto('meta')) return { ir: 'meta1', texto: 'Paso 4 de 5. Ya van llegando a Sucre. En la meta, toca Persona 1.' };
   return { ir: '', texto: 'Paso 5 de 5. Mira cómo quedó la carrera: toca Ver los tiempos.' };
 }
 
 export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => void; verClasificacion: () => void }) {
-  const { colaborador, sinSenal, eventos } = useTienda();
+  const { colaborador, sinSenal, eventos, inscritos } = useTienda();
   const [nombre, setNombre] = useState(colaborador);
   const [pidiendoNombre, setPidiendoNombre] = useState(!colaborador);
   const [falta, setFalta] = useState(false);
@@ -49,8 +45,16 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
     scrollTo(0, 0);
   }
 
-  const paso = siguientePaso(eventos);
+  const faltanNumeros = inscritos.filter((i) => i.dorsal === null).length;
+  const paso = siguientePaso(eventos, faltanNumeros);
   const conGuia = recordado('guia') !== 'no';
+
+  const grupos: { titulo: string; foto: string; puestos: [string, string, string][] }[] = [
+    { titulo: 'Entregar números', foto: numeros, puestos: [['numeros', faltanNumeros ? `Faltan ${faltanNumeros}` : 'Ver lista', 'el día antes']] },
+    { titulo: 'Dar las largadas', foto: salida, puestos: [['largadas', '10K y 6K', 'desde Sucre']] },
+    { titulo: 'Anotar quién pasa', foto: via, puestos: [['h1', 'Punto 1', 'hidratación'], ['h2', 'Punto 2', 'hidratación']] },
+    { titulo: 'Recibir en la meta', foto: meta, puestos: [['meta1', 'Persona 1', 'Sucre'], ['meta2', 'Persona 2', 'Sucre']] },
+  ];
 
   if (pidiendoNombre) {
     return (
@@ -79,8 +83,8 @@ export function Entrar({ entrar, verClasificacion }: { entrar: (id: string) => v
         </div>
       </header>
       <Guia>{paso.texto}</Guia>
-      {GRUPOS.map((g) => (
-        <section key={g.titulo} className="tarea" style={{ backgroundImage: `linear-gradient(90deg, #16042ef0 8%, #16042e80 75%), url(${g.foto})` }}>
+      {grupos.map((g) => (
+        <section key={g.titulo} className={`tarea ${g.puestos.length === 1 ? 'una' : ''}`} style={{ backgroundImage: `linear-gradient(90deg, #16042ef0 8%, #16042e80 75%), url(${g.foto})` }}>
           <h2>{g.titulo}</h2>
           <div>
             {g.puestos.map(([id, nombre, detalle]) => (

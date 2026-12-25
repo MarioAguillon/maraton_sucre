@@ -1,25 +1,25 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Corredor, Evento } from '../tipos';
+import type { Evento, Inscrito } from '../tipos';
 
 interface Esquema extends DBSchema {
   eventos: { key: string; value: Evento };
-  corredores: { key: number; value: Corredor };
+  inscritos: { key: string; value: Inscrito };
 }
 
 let db: Promise<IDBPDatabase<Esquema>> | undefined;
 
 const abrir = () =>
-  (db ??= openDB<Esquema>('crono-v2', 1, {
+  (db ??= openDB<Esquema>('crono-v3', 1, {
     upgrade(d) {
       d.createObjectStore('eventos', { keyPath: 'id' });
-      d.createObjectStore('corredores', { keyPath: 'dorsal' });
+      d.createObjectStore('inscritos', { keyPath: 'id' });
     },
   }));
 
 export async function leerTodo() {
   const d = await abrir();
-  const [eventos, corredores] = await Promise.all([d.getAll('eventos'), d.getAll('corredores')]);
-  return { eventos, corredores };
+  const [eventos, inscritos] = await Promise.all([d.getAll('eventos'), d.getAll('inscritos')]);
+  return { eventos, inscritos };
 }
 
 /** Guarda varios registros en una sola operación: o quedan todos, o ninguno. */
@@ -29,14 +29,14 @@ export async function guardarEventos(eventos: Evento[]) {
   await tx.done;
 }
 
-export async function guardarCorredor(c: Corredor) {
-  await (await abrir()).put('corredores', c);
+export async function guardarInscrito(i: Inscrito) {
+  await (await abrir()).put('inscritos', i);
 }
 
-export async function reemplazarTodo(eventos: Evento[], corredores: Corredor[]) {
-  const tx = (await abrir()).transaction(['eventos', 'corredores'], 'readwrite');
-  await Promise.all([tx.objectStore('eventos').clear(), tx.objectStore('corredores').clear()]);
+export async function reemplazarTodo(eventos: Evento[], inscritos: Inscrito[]) {
+  const tx = (await abrir()).transaction(['eventos', 'inscritos'], 'readwrite');
+  await Promise.all([tx.objectStore('eventos').clear(), tx.objectStore('inscritos').clear()]);
   for (const e of eventos) tx.objectStore('eventos').put(e);
-  for (const c of corredores) tx.objectStore('corredores').put(c);
+  for (const c of inscritos) tx.objectStore('inscritos').put(c);
   await tx.done;
 }

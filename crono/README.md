@@ -11,4 +11,4 @@ La prueba arranca sin largada y una guía amarilla lleva a la persona por los ci
 
 **Estado:** funciona completa en un solo celular con 80 corredores inventados (`src/datos/ensayo.ts`).
 Falta conectarla con Supabase: el servidor fingido está en `src/datos/tienda.ts` (`transporte`).
-Los km de los puntos 1 y 3 en `src/carrera.ts` son provisionales.
+El km del Punto 1 en `src/carrera.ts` es provisional. Las dos largadas se dan desde Sucre, avisadas por teléfono.

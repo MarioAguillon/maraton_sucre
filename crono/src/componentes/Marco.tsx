@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTienda } from '../datos/tienda';
-import type { ModalidadId, Puesto } from '../tipos';
+import type { Puesto } from '../tipos';
 import { Marcas } from './Marcas';
 import { Relojes } from './Reloj';
 
@@ -11,10 +11,21 @@ export function Subida() {
   return <span className={`subida ${n ? 'espera' : ''}`}>{n ? `${n} por subir` : 'Todo subido'}</span>;
 }
 
-export function Marco({ puesto, volver, solo, children }: {
+export function Barra({ titulo, detalle, volver, children }: { titulo: string; detalle: string; volver: () => void; children?: ReactNode }) {
+  return (
+    <header className="barra">
+      <button className="atras" onClick={volver} aria-label="Volver">
+        <svg viewBox="0 0 24 24" aria-hidden><path d="M15 4 7 12l8 8" /></svg>
+      </button>
+      <div><h1>{titulo}</h1><p>{detalle}</p></div>
+      {children}
+    </header>
+  );
+}
+
+export function Marco({ puesto, volver, children }: {
   puesto: Puesto;
   volver: () => void;
-  solo?: ModalidadId;
   children: ReactNode;
 }) {
   const { colaborador } = useTienda();
@@ -22,15 +33,11 @@ export function Marco({ puesto, volver, solo, children }: {
   return (
     <main className="telefono puesto">
       <div className="noche">
-        <header className="barra">
-          <button className="atras" onClick={volver} aria-label="Cambiar de puesto">
-            <svg viewBox="0 0 24 24" aria-hidden><path d="M15 4 7 12l8 8" /></svg>
-          </button>
-          <div><h1>{puesto.nombre}</h1><p>{colaborador}</p></div>
+        <Barra titulo={puesto.nombre} detalle={colaborador} volver={volver}>
           <Subida />
-          {puesto.tipo !== 'salida' && <button className="corregir" onClick={() => setMarcas(true)}>Corregir</button>}
-        </header>
-        <Relojes solo={solo} />
+          <button className="corregir" onClick={() => setMarcas(true)}>Corregir</button>
+        </Barra>
+        <Relojes />
       </div>
       {children}
       {marcas && <Marcas puesto={puesto} cerrar={() => setMarcas(false)} />}

@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { MODALIDADES } from '../carrera';
-import type { Corredor } from '../tipos';
+import type { Inscrito } from '../tipos';
 
 export type Tono = 'neutro' | 'bien' | 'mal';
 
 /** El número de papel del corredor, con sus cuatro ganchos: es la respuesta a cada registro. */
 export function Dorsal({ numero, corredor, tono, detalle, children }: {
   numero: string;
-  corredor?: Corredor;
+  corredor?: Inscrito;
   tono: Tono;
   detalle: string;
   children?: ReactNode;
