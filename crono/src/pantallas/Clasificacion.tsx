@@ -11,12 +11,12 @@ import { calcularResultados } from '../reglas/resultados';
 import type { ModalidadId } from '../tipos';
 
 export function Clasificacion({ volver }: { volver: () => void }) {
-  const { eventos, corredores } = useTienda();
+  const { eventos, corredores, real } = useTienda();
   const [mod, setMod] = useState<ModalidadId>('10k');
   const [buscar, setBuscar] = useState('');
   const [soloAlertas, setSoloAlertas] = useState(false);
   const [abierto, setAbierto] = useState<number | null>(null);
-  const resultados = useMemo(() => calcularResultados(corredores, eventos), [corredores, eventos]);
+  const resultados = useMemo(() => calcularResultados(corredores, eventos, !real), [corredores, eventos, real]);
   const deCarrera = resultados.filter((r) => r.corredor.modalidad === mod);
   const conAlertas = deCarrera.filter((r) => r.alertas.length).length;
   const q = plano(buscar.trim());
@@ -61,10 +61,10 @@ export function Clasificacion({ volver }: { volver: () => void }) {
           {ficha.tiempoMs !== null && <p className="tiempo-final"><Cifras>{tiempo(ficha.tiempoMs)}</Cifras></p>}
           {!!ficha.alertas.length && <ul className="alertas">{ficha.alertas.map((a) => <li key={a}>{a}</li>)}</ul>}
           <table>
-            <thead><tr><th>Punto</th><th>Km</th><th>Tiempo</th><th>Min/km</th></tr></thead>
+            <thead><tr><th>Punto</th>{!real && <th>Km</th>}<th>Tiempo</th>{!real && <th>Min/km</th>}</tr></thead>
             <tbody>
               {ficha.parciales.map((p) => (
-                <tr key={p.nombre}><td>{p.nombre}</td><td>{String(p.km).replace('.', ',')}</td><td>{p.tiempoMs === null ? 'Falta' : tiempo(p.tiempoMs)}</td><td>{p.ritmo === null ? '' : ritmo(p.ritmo)}</td></tr>
+                <tr key={p.nombre}><td>{p.nombre}</td>{!real && <td>{String(p.km).replace('.', ',')}</td>}<td>{p.tiempoMs === null ? 'Falta' : tiempo(p.tiempoMs)}</td>{!real && <td>{p.ritmo === null ? '' : ritmo(p.ritmo)}</td>}</tr>
               ))}
             </tbody>
           </table>

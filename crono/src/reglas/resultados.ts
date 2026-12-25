@@ -21,7 +21,8 @@ export interface Resultado {
 
 const redondear = (n: number) => Math.round(n * 10) / 10;
 
-export function calcularResultados(corredores: Corredor[], eventos: Evento[]): Resultado[] {
+/** `enLaRuta` es falso en una prueba hecha en otro lugar: sin los km de la carrera no hay ritmo que juzgar. */
+export function calcularResultados(corredores: Corredor[], eventos: Evento[], enLaRuta = true): Resultado[] {
   const porPuesto = new Map(PUESTOS.map((p) => [p.id, marcasDe(eventos, p.id)]));
 
   const lista = corredores.map((corredor): Resultado => {
@@ -52,7 +53,7 @@ export function calcularResultados(corredores: Corredor[], eventos: Evento[]): R
       let r: number | null = null;
       if (p.hora !== undefined && previo.hora !== undefined) {
         if (p.hora <= previo.hora) alertas.push(`Aparece en ${p.nombre} antes que en ${previo.nombre}`);
-        else {
+        else if (enLaRuta) {
           r = (p.hora - previo.hora) / 1000 / (p.km - previo.km);
           if (r < RITMO_MINIMO_S_KM) alertas.push(`Demasiado rápido entre ${previo.nombre} y ${p.nombre}`);
         }

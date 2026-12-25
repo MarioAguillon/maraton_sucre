@@ -61,6 +61,10 @@ describe('alertas', () => {
   it('un punto que nadie atendió no genera alertas', () => expect(alertas([marca('meta', 1, 50 * min)])).toBe(''));
   it('la 6K no necesita el punto 1', () => expect(alertas([marca('meta', 1, 40 * min), marca('h1', 7, min)], '6k')).not.toContain('Hidratación 1'));
   it('ritmo imposible', () => expect(alertas([marca('h1', 1, 5 * min)])).toContain('Demasiado rápido'));
+  it('fuera de la ruta no juzga el ritmo', () => {
+    const [r] = calcularResultados([c(1, '10k')], [largada('10k', 0), marca('h1', 1, min), marca('meta', 1, 3 * min)], false);
+    expect([r.alertas, r.tiempoMs, r.parciales[0].ritmo]).toEqual([[], 3 * min, null]);
+  });
   it('orden imposible', () => expect(alertas([marca('h1', 1, 30 * min), marca('h2', 1, 20 * min)])).toContain('antes que en Hidratación 1'));
   it('puesto equivocado', () => expect(alertas([marca('h1', 1, 20 * min)], '6k')).toContain('no es de su carrera'));
   it('doble marca', () => expect(alertas([marca('h1', 1, 15 * min), marca('h1', 1, 16 * min)])).toContain('2 veces'));
