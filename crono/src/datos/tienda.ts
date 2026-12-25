@@ -1,0 +1,161 @@
+import { useSyncExternalStore } from 'react';
+import type { Corredor, Evento, Largada, Marca, ModalidadId } from '../tipos';
+import { crearCola } from './cola';
+import { corredoresDeEnsayo, eventosDeEnsayo } from './ensayo';
+import * as local from './local';
+
+interface Estado {
+  listo: boolean;
+  eventos: Evento[];
+  corredores: Corredor[];
+  colaborador: string;
+  /** Solo en el ensayo: finge que el celular se quedó sin señal. */
+  sinSenal: boolean;
+  /** El celular no dejó guardar en disco. */
+  fallaGuardado: boolean;
+}
+
+let estado: Estado = {
+  listo: false,
+  eventos: [],
+  corredores: [],
+  colaborador: leer('colaborador'),
+  sinSenal: false,
+  fallaGuardado: false,
+};
+const oyentes = new Set<() => void>();
+
+function poner(cambio: Partial<Estado>) {
+  estado = { ...estado, ...cambio };
+  oyentes.forEach((f) => f());
+}
+
+export const useTienda = () =>
+  useSyncExternalStore(
+    (f) => (oyentes.add(f), () => oyentes.delete(f)),
+    () => estado,
+  );
+
+function leer(k: string) {
+  try {
+    return localStorage.getItem(`crono:${k}`) ?? '';
+  } catch {
+    return '';
+  }
+}
+export const recordar = (k: string, v: string) => {
+  try {
+    localStorage.setItem(`crono:${k}`, v);
+  } catch {
+    // Navegador sin almacenamiento: se vuelve a preguntar la próxima vez.
+  }
+};
+export const recordado = leer;
+
+const cola = crearCola({
+  // Ensayo: finge un servidor. La conexión con Supabase entra aquí.
+  transporte: {
+    async subir() {
+      await new Promise((r) => setTimeout(r, 500));
+      if (estado.sinSenal || !navigator.onLine) throw new Error('sin señal');
+    },
+  },
+  pendientes: () => estado.eventos.filter((e) => !e.subida),
+  async alSubir(lote) {
+    // Solo se da por subido lo que no cambió mientras viajaba.
+    const enviados = new Set(lote);
+    const subidos: Evento[] = [];
+    const eventos = estado.eventos.map((e) => {
+      if (!enviados.has(e)) return e;
+      const s = { ...e, subida: true };
+      subidos.push(s);
+      return s;
+    });
+    poner({ eventos });
+    await persistir(subidos);
+  },
+});
+
+async function persistir(eventos: Evento[]) {
+  try {
+    await local.guardarEventos(eventos);
+    if (estado.fallaGuardado) poner({ fallaGuardado: false });
+  } catch {
+    poner({ fallaGuardado: true });
+  }
+}
+
+/** Primero a la pantalla y al celular; la subida va después, sola. */
+async function aplicar(nuevos: Evento[]) {
+  const ids = new Set(nuevos.map((e) => e.id));
+  poner({ eventos: [...estado.eventos.filter((e) => !ids.has(e.id)), ...nuevos] });
+  await persistir(nuevos);
+  void cola.vaciar();
+}
+
+const nuevo = (hora: number) => ({
+  id: crypto.randomUUID(),
+  hora,
+  colaborador: estado.colaborador,
+  anulada: false,
+  subida: false,
+});
+
+export function darLargada(modalidad: ModalidadId, hora: number) {
+  const l: Largada = { ...nuevo(hora), clase: 'largada', modalidad };
+  return aplicar([l]);
+}
+
+export function marcar(puesto: string, dorsal: number | null, hora: number): Marca {
+  const m: Marca = { ...nuevo(hora), clase: 'marca', puesto, dorsal };
+  void aplicar([m]);
+  return m;
+}
+
+/** Corrige o asigna el número conservando la hora; la marca original queda anulada. */
+export function ponerNumero(original: Marca, dorsal: number): Marca {
+  const m: Marca = { ...nuevo(original.hora), clase: 'marca', puesto: original.puesto, dorsal, reemplaza: original.id };
+  void aplicar([{ ...original, anulada: true, subida: false }, m]);
+  return m;
+}
+
+export const anular = (e: Evento) => aplicar([{ ...e, anulada: true, subida: false }]);
+
+export async function cambiarRetiro(c: Corredor) {
+  const n = { ...c, retirado: !c.retirado };
+  poner({ corredores: estado.corredores.map((x) => (x.dorsal === c.dorsal ? n : x)) });
+  await local.guardarCorredor(n).catch(() => poner({ fallaGuardado: true }));
+}
+
+export function ponerColaborador(colaborador: string) {
+  recordar('colaborador', colaborador);
+  poner({ colaborador });
+}
+
+export function ponerSinSenal(sinSenal: boolean) {
+  poner({ sinSenal });
+  if (!sinSenal) void cola.vaciar();
+}
+
+/** Deja el ensayo como nuevo: desde cero, o con la carrera a medio camino. */
+export async function reiniciarEnsayo(desdeCero: boolean) {
+  const corredores = corredoresDeEnsayo();
+  const eventos = desdeCero ? [] : eventosDeEnsayo(corredores, Date.now());
+  poner({ corredores, eventos, listo: true });
+  await local.reemplazarTodo(eventos, corredores).catch(() => poner({ fallaGuardado: true }));
+}
+
+export async function iniciar() {
+  try {
+    const { eventos, corredores } = await local.leerTodo();
+    if (corredores.length) poner({ eventos, corredores, listo: true });
+    else await reiniciarEnsayo(false);
+  } catch {
+    await reiniciarEnsayo(false);
+  }
+  const intentar = () => void cola.vaciar();
+  addEventListener('online', intentar);
+  document.addEventListener('visibilitychange', intentar);
+  setInterval(intentar, 15_000);
+  intentar();
+}
