@@ -5,6 +5,7 @@ App para que los colaboradores tomen los tiempos de la 10K y la 6K desde el celu
 - `npm run dev`: abrir en desarrollo
 - `npm test`: reglas de tiempos, alertas y guardado
 - `npm run build`: versión instalable
+- `npm run build:web`: la deja en `frontend/public/crono`, que sale en maratonbolivarsucre.com/crono/
 - `npm run build:muestra`: un solo archivo HTML para enseñarla
 
 Cada persona escoge su lugar una vez y el celular abre siempre su panel: rojo Sucre, azul hidratación, morado organización.
