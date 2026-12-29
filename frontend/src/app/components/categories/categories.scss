@@ -375,6 +375,13 @@
     font-size: 0.95rem;
   }
 
+  &__podium-funder-organizers {
+    color: $white;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
   &__podium-funder-note {
     color: $gray-subtle;
     font-size: 0.8rem;
@@ -384,13 +391,6 @@
   &__podium-place--first .val {
     color: #ffd166;
     font-size: 1rem;
-  }
-
-  &__podium-split {
-    margin: -4px 0 2px;
-    font-size: 0.72rem;
-    color: $gray-subtle;
-    text-align: right;
   }
 
   &__podium-total {
